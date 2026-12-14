@@ -332,6 +332,44 @@ dialog,.modal{position:fixed;inset:0;background:rgba(10,20,15,.55);display:grid;
 .check .freelab{width:min(220px,100%);height:auto;accent-color:auto}
 .freelab{font-size:16px;min-height:38px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--bg);color:var(--ink);width:min(220px,100%)}
 .pdisp .freelab{background:#fff;color:#1a222b;border-color:#bbb}
+.brand .credit{margin-left:auto;align-self:flex-start;display:flex;flex-direction:column;align-items:flex-end;gap:1px;border:0;background:none;color:#f4f7f2;cursor:pointer;padding:4px 6px;border-radius:10px;line-height:1.25;text-align:right}
+.brand .credit .cby{font-size:11px;opacity:.8}
+.brand .credit b{font-size:16px;letter-spacing:.04em}
+.brand .credit .cq{font-size:11px;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:1px 8px;margin-top:3px}
+.brand .credit:hover{background:rgba(255,255,255,.1)}.brand .credit:hover .cq{border-color:#f0c23a;color:#f0c23a}
+.brand .credit:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ctbox{max-width:560px;max-height:calc(100dvh - 32px);overflow:auto}
+.cth{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.cth h3{margin:0}
+.ctf{display:flex;flex-direction:column;gap:5px;margin-top:12px}
+.ctl{font-size:14px;font-weight:700}.ctl em{font-style:normal;font-size:12px;color:#fff;background:var(--err);border-radius:4px;padding:0 5px;margin-left:4px}.ctl small{font-weight:400;color:var(--mut);margin-left:4px}
+.ctf textarea,.ctf input[type=text],.ctf input[type=email]{font-size:16px;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.ctchips{display:flex;flex-wrap:wrap;gap:6px}.ctchips label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:40px}.ctchips label:has(input:checked){border-color:var(--board);background:var(--soft);font-weight:700}.ctchips input{accent-color:var(--board)}
+.ctsafe{font-size:13px;background:var(--soft);border-radius:8px;padding:8px 10px;margin:12px 0 0}
+.ctst{margin:0 auto 0 0;font-size:14px;font-weight:700}.ctst.ok{color:var(--ok)}.ctst.ng{color:var(--err)}
+@media print{#ctW{display:none!important}}
+.cards4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:1000px){.cards4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.cards4{grid-template-columns:minmax(0,1fr)}}
+.mgrid{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:16px;align-items:start}
+.mlist{position:sticky;top:12px;max-height:calc(100dvh - 40px);overflow:auto;border:2px dashed var(--line);border-radius:12px;padding:10px;background:var(--bg)}
+.mlist.over{border-color:var(--board);background:var(--soft)}
+.mlh{font-size:14px;margin-bottom:8px}
+.mchip{display:flex;gap:8px;align-items:baseline;width:100%;padding:7px 9px;border:1px solid #9aa8a2;border-radius:8px;background:#fffdf7;color:#1a222b;cursor:grab;margin-bottom:6px;text-align:left;font:inherit;font-size:15px;min-height:40px}
+.mchip b{min-width:1.8em;font-weight:900}.mchip span{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mchip.m,.mseat.has.m{background:var(--mc)}.mchip.f,.mseat.has.f{background:var(--fc)}
+.mchip.pick,.mseat.pick{outline:3px solid var(--acc);outline-offset:1px}
+.mseat{position:relative;aspect-ratio:1.5;border:1.5px dashed #9aa8a2;border-radius:6px;background:var(--bg);container-type:inline-size;padding:3% 5%;display:flex;flex-direction:column;cursor:pointer;color:var(--ink)}
+.mseat.has{border-style:solid;border-color:#4b5a64;background:#fffdf7;color:#1a222b}
+.mseat.target{border-color:var(--board);background:var(--soft)}
+.mseat.over{outline:3px solid var(--acc);outline-offset:1px}
+.mtop{display:flex;align-items:center;gap:4cqw;min-width:0}
+.mseat .mno{width:3.4em;flex:none;font-size:clamp(11px,12cqw,16px);padding:1px 4px;border:1px solid #9aa8a2;border-radius:4px;background:#fff;color:#1a222b;font-weight:900;min-height:0;height:auto;line-height:1.3}
+.mseat .mno.bad{border-color:var(--err);box-shadow:0 0 0 2px var(--err)}
+.mseat .mk{font-size:clamp(6px,9cqw,12px);color:#3d4954;white-space:nowrap;overflow:hidden}
+.mseat .mnm{flex:1;display:flex;align-items:center;font-weight:900;font-size:clamp(8px,calc(88cqw / max(var(--nl,4),4.4)),40px);white-space:nowrap;overflow:hidden;line-height:1.1}
+.mseat .mnm[draggable=true]{cursor:grab}
+.mseat .mnm.ghost{opacity:.45}
+@media(max-width:820px){.mgrid{grid-template-columns:minmax(0,1fr)}.mlist{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:6px}.mlist .mlh{width:100%}.mchip{width:auto;margin:0}}
 #printArea{display:none}
 @media print{
   :root{padding:0!important}
@@ -347,15 +385,28 @@ dialog,.modal{position:fixed;inset:0;background:rgba(10,20,15,.55);display:grid;
       <div class="brand">
         <svg class="chalk" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="6" width="40" height="10" rx="2" fill="none" stroke="#f4f7f2" stroke-width="2.5"/><g fill="#f0c23a"><rect x="6" y="22" width="10" height="7" rx="1.5"/><rect x="19" y="22" width="10" height="7" rx="1.5"/><rect x="32" y="22" width="10" height="7" rx="1.5"/><rect x="6" y="34" width="10" height="7" rx="1.5"/><rect x="32" y="34" width="10" height="7" rx="1.5"/></g><rect x="19" y="34" width="10" height="7" rx="1.5" fill="none" stroke="#f4f7f2" stroke-dasharray="2 2"/></svg>
         <div><h1>席替えアプリ</h1><p id="clsLabel"></p></div>
+        <button class="credit" id="creditB" type="button" title="作成者に連絡する"><span class="cby">作成</span><b>稲田拓斗</b><span class="cq">お問い合わせ</span></button>
       </div>
       <nav class="steps" id="steps" aria-label="手順"></nav>
     </div>
   </header>
   <div id="saveNote" class="note" hidden>この環境ではブラウザ内に保存できません。開いている間は操作できますが、閉じると入力内容は消えます。</div>
   <main class="band"><div class="wrap" id="view"></div></main>
-  <footer class="sitefoot">作成：<b>稲田拓斗</b>　／　名簿や座席表は、このブラウザの中だけに保存されます。生徒のデータが外部に送信されることはありません。<br>このページを保存（Ctrl+S）すると、ネットにつながっていないパソコンでも使えます。</footer>
+  <footer class="sitefoot">作成：<b>稲田拓斗</b>（ご意見・不具合は右上の「お問い合わせ」から）　／　名簿や座席表は、このブラウザの中だけに保存されます。生徒のデータが外部に送信されることはありません。<br>このページを保存（Ctrl+S）すると、ネットにつながっていないパソコンでも使えます。</footer>
 </div>
 <div id="pres" hidden></div>
+<div id="ctW" class="modal" hidden><div class="box ctbox" role="dialog" aria-modal="true" aria-labelledby="ctH">
+<div class="cth"><h3 id="ctH">作成者へのお問い合わせ</h3><button class="x" id="ctX" type="button">閉じる</button></div>
+<p class="mut" style="margin:0 0 6px">席替えアプリの作成者（稲田拓斗）に届きます。不具合の報告、「こうしてほしい」という要望、使い方の質問など、お気軽にどうぞ。</p>
+<form id="ctF" novalidate>
+<div class="ctf"><span class="ctl">種類</span><div class="ctchips">
+<label><input type="radio" name="ctk" value="不具合" checked>不具合</label><label><input type="radio" name="ctk" value="こうしてほしい">こうしてほしい</label><label><input type="radio" name="ctk" value="使い方の質問">使い方の質問</label><label><input type="radio" name="ctk" value="その他">その他</label></div></div>
+<label class="ctf"><span class="ctl">内容 <em>必須</em></span><textarea id="ctBody" rows="5" placeholder="例：座席ビンゴで、ビンゴの表示が出ないことがあります。"></textarea></label>
+<label class="ctf"><span class="ctl">お名前・学校名 <small>なくてもかまいません</small></span><input type="text" id="ctName" autocomplete="name"></label>
+<label class="ctf"><span class="ctl">返事がほしいときのメールアドレス <small>なくてもかまいません</small></span><input type="email" id="ctMail" autocomplete="email" inputmode="email"></label>
+<p class="ctsafe">送られるのは、この画面に書いた内容だけです。名簿や座席表など、アプリに入力した生徒の情報は送られません。</p>
+<div class="btns" style="justify-content:flex-end;margin-top:10px"><p class="ctst" id="ctSt" aria-live="polite"></p><button type="submit" class="btn big" id="ctSend">送信する</button></div>
+</form></div></div>
 <div id="modal" class="modal" hidden></div>
 <div id="toast" hidden></div>
 <div id="printArea"></div>
@@ -382,19 +433,19 @@ const MODES=[
  ['roulette','座席ルーレット','ライトが回り、止まった席を発表'],
  ['treasure','教室の宝箱','宝箱やカプセルを開けると名前が出る'],
  ['seatquiz','席替えクイズ','ヒントから座る人を当てる']];
-const METHODS={cond:['条件付きランダム','登録した条件を守ってランダムに配置'],random:['完全ランダム','条件を使わず、使える机にランダムに配置'],number:['出席番号順','出席番号の小さい順に並べる']};
+const METHODS={cond:['条件付きランダム','登録した条件を守ってランダムに配置'],random:['完全ランダム','条件を使わず、使える机にランダムに配置'],number:['出席番号順','出席番号の小さい順に並べる'],manual:['すべて指定する','１人ずつ好きな席に置く（ドラッグ・番号入力）']};
 
 const defState=()=>({className:'1年1組',rows:7,cols:6,disabled:[],students:[],
  display:{colorOn:true,colorStyle:'card',male:'#d9e6ff',female:'#ffe0e6',showSubject:true,showSex:true,showClub:false,showCom:false,showFree:false},
  method:'cond',numOrder:{dir:'row',start:'left'},
- conds:{fixed:[],zone:[],apart:[],mixSex:true},
+ conds:{fixed:[],zone:[],apart:[],mixSex:true},manual:{},
  draft:null,confirmed:null,
  hint:{club:true,committee:true,free:true,subject:true,range:true,parity:true},freeLabel:'自由項目',
  period:{from:{mode:'date',date:'',text:''},to:{mode:'date',date:'',text:''}},
  present:{mode:'bingo',slotUnit:'seat',flow:'checked',fx:{all:'countdown',roulette:'spot',flip:'card',treasure:'chest',seatquiz:'board',goal:false,sound:false,reduce:false}},prev:null,
  print:{size:'A4',orient:'land',out:'both'}});
 let S=defState(), canSave=true;
-const ui={step:1,editNo:null,paste:false,pending:null,fixSel:'',sel:null,genErr:null,printOpen:false,confirmErr:null};
+const ui={mPick:null,step:1,editNo:null,paste:false,pending:null,fixSel:'',sel:null,genErr:null,printOpen:false,confirmErr:null};
 
 function load(){
   try{
@@ -736,6 +787,17 @@ function checkHard(a){
   for(const p of S.conds.apart){const ka=inv.get(p.a),kb=inv.get(p.b);if(ka&&kb&&adjacent(ka,kb,p.mode))out.push({k:ka,k2:kb,msg:`${lab(p.a)}と${lab(p.b)}は${p.mode==='row'?'横並び':'前後左右の隣'}を避ける指定ですが、隣り合っています（${seatName(ka)}／${seatName(kb)}）。`})}
   return out;
 }
+function manualClean(){
+  const m=S.manual||(S.manual={}),seen=new Set();
+  for(const k of Object.keys(m)){const no=m[k];if(!isEnabled(k)||!stu(no)||seen.has(no))delete m[k];else seen.add(no)}
+  return m;
+}
+const manualMissing=()=>{const m=manualClean(),placed=new Set(Object.values(m));return sorted().filter(x=>!placed.has(x.no))};
+function manualResult(){
+  const miss=manualMissing();
+  if(miss.length)return {ok:false,proven:true,msgs:[`まだ席が決まっていない生徒が${miss.length}人います：${miss.slice(0,12).map(x=>`${x.no}番 ${x.name}`).join('、')}${miss.length>12?' ほか':''}。「席の決め方」で全員の席を指定してください。`]};
+  return {ok:true,assign:{...S.manual}};
+}
 function sameA(x,y){const a=Object.keys(x),b=Object.keys(y);return a.length===b.length&&a.every(k=>x[k]===y[k])}
 function generate(again=false){
   ui.genErr=null;ui.sel=null;ui.confirmErr=null;
@@ -743,13 +805,13 @@ function generate(again=false){
   if(S.method!=='cond'&&S.students.length>enabledSeats().length){ui.genErr={proven:true,msgs:[`使える机が${enabledSeats().length}席に対して、生徒が${S.students.length}人います。`]};ui.step=3;render();return}
   let res;
   for(let t=0;t<6;t++){
-    res=S.method==='number'?{ok:true,assign:numberAssign()}:S.method==='random'?{ok:true,assign:randomAssign()}:solveCond();
-    if(!res.ok||!again||!S.draft||!sameA(res.assign,S.draft.assign)||S.method==='number')break;
+    res=S.method==='manual'?manualResult():S.method==='number'?{ok:true,assign:numberAssign()}:S.method==='random'?{ok:true,assign:randomAssign()}:solveCond();
+    if(!res.ok||!again||!S.draft||!sameA(res.assign,S.draft.assign)||S.method==='number'||S.method==='manual')break;
   }
   if(res.ok){
     const prevSame=again&&S.draft&&sameA(res.assign,S.draft.assign);
     S.draft={assign:res.assign,method:S.method,sig:sig()};save();
-    if(prevSame&&S.method!=='number')toast('条件により、これ以外の配置は見つかりませんでした');
+    if(prevSame&&S.method!=='number'&&S.method!=='manual')toast('条件により、これ以外の配置は見つかりませんでした');
   }else ui.genErr=res;
   ui.step=3;render();
 }
@@ -859,10 +921,40 @@ function importPreview(p){
 
 /* ---------- 2. 席の決め方・条件 ---------- */
 const flowCards=()=>{const live=S.present.flow==='live';return `<div class="cards2"><button class="mcard ${!live?'on':''}" data-act="setFlow" data-v="checked"><b>ここで決めて、調整してから発表</b><span>配置を作り、先生用プレビューで入れ替えなどの調整をして確定したあと、発表します。</span></button><button class="mcard ${live?'on':''}" data-act="setFlow" data-v="live"><b>みんなの前で決める（確定＝発表）</b><span>ここでは配置を作りません。発表画面でボタンを押す（机をタップする）たびに、その席に座る人がその場で決まります。全員が決まった時点で確定します。</span></button></div>`};
+function manualPanel(){
+  const m=manualClean(),miss=manualMissing(),D=S.display,pk=ui.mPick;
+  const cx=x=>D.colorOn&&x.sex==='男'?'m':D.colorOn&&x.sex==='女'?'f':'';
+  const chips=miss.map(x=>`<button type="button" class="mchip ${cx(x)} ${pk&&pk.no===x.no?'pick':''}" draggable="true" data-dragno="${x.no}" data-act="mPick" data-no="${x.no}" style="--nl:${nameLen(x.name).toFixed(1)}"><b>${x.no}</b><span>${esc(x.name)}</span></button>`).join('');
+  const room=roomHTML((k,on)=>{if(!on)return '<div class="gapcell"></div>';const no=m[k],x=no!=null?stu(no):null;
+    return `<div class="mseat ${x?'has '+cx(x):''} ${pk&&pk.from===k?'pick':''} ${pk&&!x?'target':''}" data-act="mSeat" data-k="${k}" data-drop="${k}" style="--nl:${x?nameLen(x.name).toFixed(1):4}"><div class="mtop"><input class="mno" data-mk="${k}" value="${x?x.no:''}" inputmode="numeric" autocomplete="off" placeholder="番号" aria-label="${seatName(k)}の出席番号"><span class="mk">${x?esc(x.kana):''}</span></div><div class="mnm" ${x?`draggable="true" data-dragno="${x.no}" data-from="${k}"`:''}>${x?esc(x.name):''}</div></div>`});
+  const placed=Object.keys(m).length,canFrom=S.confirmed&&S.confirmed.sig===sig();
+  return `<div class="panel" style="margin-top:16px"><h3>席を１人ずつ指定する</h3>
+  <p class="mut" style="margin:0 0 10px">左の名前を机へ<b>ドラッグ</b>するか、机の欄に<b>出席番号を入力</b>します（Enterで次の机へ）。タブレットでは、名前をタップしてから机をタップしても置けます。置いた名前をドラッグすると、別の机へ移動（相手がいれば入れ替え）できます。</p>
+  <div class="mgrid"><aside class="mlist" data-drop="list" data-act="mUnplace"><div class="mlh">${miss.length?`まだ席がない生徒 <b>${miss.length}</b>人`:'<span class="okc">全員の席が決まりました</span>'}</div>${chips||'<p class="mut" style="margin:6px 0 0;font-size:13px">名前をここへドラッグすると、席からはずせます。</p>'}</aside>
+  <div>${room}</div></div>
+  <div class="btns" style="margin-top:12px"><span class="${miss.length?'warn':'okc'}" style="margin-right:auto">${placed}／${S.students.length}人を配置${miss.length?'':'（全員）'}</span>${canFrom?'<button class="btn ghost" data-act="mFromConf">確定済みの座席表を読み込む</button>':''}<button class="btn ghost" data-act="mFill" ${miss.length?'':'disabled'}>残りを出席番号順で空いた席に入れる</button><button class="btn ghost" data-act="mClear" ${placed?'':'disabled'}>すべてはずす</button></div></div>`;
+}
+function manualPlace(no,k,from){
+  const m=manualClean();if(!stu(no)||!isEnabled(k))return;
+  const cur=Object.keys(m).find(x=>m[x]===no),other=m[k];
+  if(cur)delete m[cur];
+  if(other!=null&&other!==no){if(from&&from!==k&&cur===from)m[from]=other}
+  m[k]=no;ui.mPick=null;save();render();
+}
+function manualUnplace(no){const m=manualClean();const k=Object.keys(m).find(x=>m[x]===no);if(k)delete m[k];ui.mPick=null;save();render()}
+function manualCommit(inp,next){
+  const k=inp.dataset.mk,m=manualClean(),raw=inp.value.trim();
+  if(raw===''){if(m[k]!=null){delete m[k];save();render()}if(next)manualFocusNext(k);return}
+  const no=normNo(raw);
+  if(no==null||!stu(no)){inp.classList.add('bad');toast(no==null?'出席番号は数字で入力してください':`出席番号${no}の生徒は名簿にいません`);inp.select();return}
+  if(m[k]!==no){const cur=Object.keys(m).find(x=>m[x]===no);if(cur&&cur!==k){delete m[cur];toast(`${no}番 ${stu(no).name}を${seatName(cur)}から移しました`)}m[k]=no;save();render()}
+  if(next)manualFocusNext(k);else{const el=document.querySelector(`[data-mk="${k}"]`);if(el&&document.activeElement!==el){}}
+}
+function manualFocusNext(k){const o=seatOrder(S,{dir:'row',start:'left'}),i=o.indexOf(k),n=o[i+1];setTimeout(()=>{const el=n&&document.querySelector(`[data-mk="${n}"]`);if(el){el.focus();el.select()}},0)}
 function viewMethod(){
   const C=S.conds,E=validateConds(),bad=new Set(E.map(e=>e.ref));
   const m=S.method;
-  const mtx=[['席の指定',`${C.fixed.length}件`,[1,0,0]],['前方・後方の指定',`${C.zone.length}件`,[1,0,0]],['特定の２人を離す',`${C.apart.length}件`,[1,0,0]],['男女を左右でずらす',C.mixSex?'オン':'オフ',[C.mixSex?1:0,0,0]]];
+  const mtx=[['席の指定',`${C.fixed.length}件`,[1,0,0,0]],['前方・後方の指定',`${C.zone.length}件`,[1,0,0,0]],['特定の２人を離す',`${C.apart.length}件`,[1,0,0,0]],['男女を左右でずらす',C.mixSex?'オン':'オフ',[C.mixSex?1:0,0,0,0]]];
   const order=seatOrder(),st=sorted(),idx=new Map(order.map((k,i)=>[k,i]));
   const firstK=order[0],first=st[0];
   const numPanel=m==='number'?`<div class="panel" style="margin-top:16px"><h3>出席番号順の並べ方</h3>
@@ -877,9 +969,9 @@ function viewMethod(){
   return `
   <section class="sec"><div class="sechead"><div><h2>席を決めるタイミング</h2><p class="lead">先に決めて調整するか、クラスのみんなの前で決めるかを選べます。</p></div></div>${flowCards()}</section>
   <section class="sec"><div class="sechead"><div><h2>席の決め方</h2><p class="lead">決め方と発表のしかたは別々に選べます。例：日常は「出席番号順＋すぐに表示」、席替えは「条件付きランダム＋座席ビンゴ」。</p></div></div>
-    <div class="cards3">${Object.entries(METHODS).map(([k,[t,d]])=>`<button class="mcard ${m===k?'on':''}" data-act="setMethod" data-v="${k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
-    <div class="panel" style="margin-top:16px"><h3>方式ごとに適用される条件</h3><div class="scroll"><table class="mtx"><thead><tr><th>条件</th><th>登録</th>${Object.entries(METHODS).map(([k,[t]])=>`<th class="${m===k?'cur':''}">${t}</th>`).join('')}</tr></thead><tbody>${mtx.map(([t,cnt,ap])=>`<tr><td>${t}</td><td>${cnt}</td>${['cond','random','number'].map((k,i)=>`<td class="${m===k?'cur':''}">${ap[i]?'<b class="okc">適用</b>':'<span class="mut">使わない</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="mut" style="margin:8px 0 0">完全ランダムや出席番号順を選んでも、登録した条件は消えずに残ります。</p></div>
-    ${numPanel}
+    <div class="cards4">${Object.entries(METHODS).map(([k,[t,d]])=>`<button class="mcard ${m===k?'on':''}" data-act="setMethod" data-v="${k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
+    <div class="panel" style="margin-top:16px"><h3>方式ごとに適用される条件</h3><div class="scroll"><table class="mtx"><thead><tr><th>条件</th><th>登録</th>${Object.entries(METHODS).map(([k,[t]])=>`<th class="${m===k?'cur':''}">${t}</th>`).join('')}</tr></thead><tbody>${mtx.map(([t,cnt,ap])=>`<tr><td>${t}</td><td>${cnt}</td>${['cond','random','number','manual'].map((k,i)=>`<td class="${m===k?'cur':''}">${ap[i]?'<b class="okc">適用</b>':'<span class="mut">使わない</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="mut" style="margin:8px 0 0">完全ランダム・出席番号順・すべて指定するを選んでも、登録した条件は消えずに残ります。</p></div>
+    ${numPanel}${m==='manual'?manualPanel():''}
   </section>
   <section class="sec" style="${m==='cond'?'':'opacity:.8'}"><div class="sechead"><div><h2>席替えの条件</h2><p class="lead">${m==='cond'?'条件付きランダムで使います。':'今の方式では使いません（保持されます）。条件付きランダムに戻すと再び使えます。'}</p></div></div>
     ${E.length?`<div class="err-box"><h3>修正が必要な条件があります</h3><ul>${E.map(e=>`<li>${esc(e.msg)}</li>`).join('')}</ul></div>`:''}
@@ -903,7 +995,7 @@ function viewMethod(){
       </div>
       <div class="panel" style="position:sticky;top:12px"><h3>席の指定用の座席表</h3>${condGrid}<p class="mut" style="margin:10px 0 0">${ui.fixSel?`${esc(lab(+ui.fixSel))}を置く机をタップしてください。`:'左で生徒を選んでから机をタップします。'}</p></div>
     </div>
-    <div class="stick btns" style="justify-content:space-between"><button class="btn ghost" data-act="go" data-v="1">戻る</button>${S.present.flow==='live'?`<button class="btn big" data-act="go" data-v="4">発表の準備へ（みんなの前で決める）</button>`:`<button class="btn big" data-act="generate">配置を作る（${METHODS[m][0]}）→ プレビューで調整</button>`}</div>
+    <div class="stick btns" style="justify-content:space-between"><button class="btn ghost" data-act="go" data-v="1">戻る</button>${S.present.flow==='live'?`<button class="btn big" data-act="go" data-v="4">発表の準備へ（みんなの前で決める）</button>`:`<button class="btn big" data-act="generate">${m==='manual'?'この配置でプレビューへ':`配置を作る（${METHODS[m][0]}）→ プレビューで調整`}</button>`}</div>
   </section>`;
 }
 
@@ -926,7 +1018,7 @@ function viewPreview(){
     ${ui.confirmErr?`<div class="err-box"><h3>確定できませんでした</h3><ul>${ui.confirmErr.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`:''}
     <details class="dispdet" ${ui.dispDet?'open':''}><summary>表示の設定（男女・色分け・選択科目）</summary>${dispControls()}</details>
     <div style="max-width:900px;margin:0 auto">${room}</div>
-    <div class="stick btns" style="justify-content:space-between"><button class="btn ghost" data-act="go" data-v="2">条件にもどる</button><div class="btns"><button class="btn ghost big" data-act="again">別の案を作る</button><button class="btn big" data-act="confirm" ${stale?'disabled':''}>この配置で確定する</button></div></div>
+    <div class="stick btns" style="justify-content:space-between"><button class="btn ghost" data-act="go" data-v="2">条件にもどる</button><div class="btns">${d.method==='manual'?'<button class="btn ghost big" data-act="go" data-v="2">指定をやり直す</button>':'<button class="btn ghost big" data-act="again">別の案を作る</button>'}<button class="btn big" data-act="confirm" ${stale?'disabled':''}>この配置で確定する</button></div></div>
   </section>`;
 }
 
@@ -934,6 +1026,7 @@ function viewPreview(){
 function livePrecheck(){
   const out=[];if(!S.students.length)return ['名簿に生徒が登録されていません。'];
   if(S.method==='cond')return validateConds().map(e=>e.msg);
+  if(S.method==='manual'){const r=manualResult();return r.ok?[]:r.msgs}
   const n=enabledSeats().length;if(S.students.length>n)out.push(`使える机が${n}席に対して、生徒が${S.students.length}人います。`);
   return out;
 }
@@ -1170,6 +1263,7 @@ function afterConfirmSetup(){
 /* 押すたびに決める：公開済み・決定済みの席を固定したまま、残りの配置案を作り直す */
 function planWith(){
   if(S.method==='number')return numberAssign();
+  if(S.method==='manual'){const r=manualResult();return r.ok?r.assign:null}
   const C0=S.conds,D0=S.disabled,known=Object.entries(PR.assign),kNos=new Set(known.map(([,n])=>n)),kSeats=new Set(known.map(([k])=>k));
   try{
     S.disabled=D0.concat([...PR.emptyK]);
@@ -1199,13 +1293,13 @@ function checkComplete(){
 function isCand(k){return !PR.revealed.has(k)&&!PR.L.disabled.includes(k)&&(PR.inc?!PR.emptyK.has(k):PR.assign[k]!=null)}
 function liveRuns(){const a={};enabledSeats(PR.L).forEach(k=>{if(PR.inc?!PR.emptyK.has(k):PR.assign[k]!=null)a[k]=1});return computeRuns({rows:PR.L.rows,cols:PR.L.cols,disabled:PR.L.disabled,assign:a})}
 function genAssign(){
-  let res=S.method==='number'?{ok:true,assign:numberAssign()}:S.method==='random'?{ok:true,assign:randomAssign()}:solveCond(2500);
+  let res=S.method==='manual'?manualResult():S.method==='number'?{ok:true,assign:numberAssign()}:S.method==='random'?{ok:true,assign:randomAssign()}:solveCond(2500);
   if(res.ok&&[...integrity(res.assign),...(S.method==='cond'?checkHard(res.assign):[])].length)res={ok:false,proven:false};
   return res;
 }
 function paradeMore(){
   if(!PR||PR.anim||PR.parade)return;
-  if(S.method==='number'){toast('出席番号順では席が変わらないため、引っ越しできません');return}
+  if(S.method==='number'||S.method==='manual'){toast(S.method==='manual'?'「すべて指定する」では席が決まっているため、さらに引っ越すことはできません':'出席番号順では席が変わらないため、引っ越しできません');return}
   let res;for(let i=0;i<5;i++){res=genAssign();if(!res.ok||!sameA(res.assign,PR.assign))break}
   if(!res.ok){toast(res.proven?'条件をすべて満たす配置が作れませんでした':'時間内に配置が見つかりませんでした。もう一度押してください');return}
   if(sameA(res.assign,PR.assign)){toast('条件により、これ以外の配置が見つかりませんでした');return}
@@ -1368,7 +1462,7 @@ function presButtons(){
   if(m==='slot')return `<div class="pseg"><button class="${PR.unit==='seat'?'on':''}" data-act="slotUnit2" data-v="seat" ${PR.spin?'disabled':''}>１席ずつ</button><button class="${PR.unit==='col'?'on':''}" data-act="slotUnit2" data-v="col" ${PR.spin?'disabled':''}>縦１列ずつ</button><button class="${PR.unit==='all'?'on':''}" data-act="slotUnit2" data-v="all" ${PR.spin?'disabled':''}>全員一気に</button></div>`+(PR.spin?`<button class="pb" data-act="slotStop">ストップ</button>`:`<button class="pb" data-act="slotStart" ${hid&&!a?'':'disabled'}>スタート</button>`);
   if(m==='all'){
     if(PR.parade)return PR.parade.stage==='prev'?'<button class="pb" data-act="paradeGo">引っ越し開始</button>':'';
-    if(PR.allFx==='parade'&&PR.paradeSrc&&!a&&!hiddenAll().length)return S.method==='number'?'':`<span class="pcount">${PR.moves>1?`${PR.moves}回目の引っ越し完了`:''}</span><button class="pb" data-act="paradeAgain">さらに引っ越す</button>`;
+    if(PR.allFx==='parade'&&PR.paradeSrc&&!a&&!hiddenAll().length)return S.method==='number'||S.method==='manual'?'':`<span class="pcount">${PR.moves>1?`${PR.moves}回目の引っ越し完了`:''}</span><button class="pb" data-act="paradeAgain">さらに引っ越す</button>`;
     if(PR.domWait)return '<span class="pcount strong">日直さん、最初に開ける机をタップ！</span>';
     return PR.allFx==='countdown'?`<button class="pb" data-act="countdown" ${hid&&!a?'':'disabled'}>カウントダウン開始</button>`:'';
   }
@@ -1584,7 +1678,15 @@ const ACT={
   editStu:b=>{ui.editNo=+b.dataset.no;render();const s=stu(ui.editNo);fillForm(s);$('#stuForm').scrollIntoView({block:'center'})},
   cancelEdit:()=>{ui.editNo=null;render()},
   delStu:async b=>{const no=+b.dataset.no;if(!await ask('生徒を削除しますか',`${lab(no)}を名簿から削除します。`,'削除する',true))return;S.students=S.students.filter(s=>s.no!==no);save();render()},
-  setMethod:b=>{S.method=b.dataset.v;save();render()},
+  setMethod:b=>{S.method=b.dataset.v;ui.mPick=null;save();render()},
+  mPick:b=>{const no=+b.dataset.no;ui.mPick=ui.mPick&&ui.mPick.no===no?null:{no,from:null};render()},
+  mSeat:(b,e)=>{const k=b.dataset.k,m=manualClean();if(e&&e.target&&e.target.tagName==='INPUT'&&!ui.mPick)return;
+    if(ui.mPick){manualPlace(ui.mPick.no,k,ui.mPick.from);return}
+    if(m[k]!=null){ui.mPick={no:m[k],from:k};render()}},
+  mUnplace:(b,e)=>{if(e&&e.target.closest('.mchip'))return;if(ui.mPick&&ui.mPick.from)manualUnplace(ui.mPick.no)},
+  mFill:()=>{const m=manualClean(),miss=manualMissing(),free=seatOrder().filter(k=>m[k]==null);miss.forEach((x,i)=>{if(free[i])m[free[i]]=x.no});save();render();if(miss.length>free.length)toast(`空いている机が${miss.length-free.length}席足りません`)},
+  mClear:async()=>{if(!await ask('すべてはずしますか','指定した席をすべてはずして、全員を「まだ席がない生徒」に戻します。','はずす',true))return;S.manual={};ui.mPick=null;save();render()},
+  mFromConf:async()=>{if(Object.keys(manualClean()).length&&!await ask('確定済みの座席表を読み込みますか','今の指定は、確定済みの座席表の配置に置き換わります。','読み込む'))return;S.manual={...S.confirmed.assign};ui.mPick=null;save();render();toast('確定済みの座席表を読み込みました。少しだけ直したいときに便利です')},
   numDir:b=>{S.numOrder.dir=b.dataset.v;save();render()},
   numStart:b=>{S.numOrder.start=b.dataset.v;save();render()},
   fixSeat:b=>{if(!ui.fixSel){toast('先に生徒を選んでください');return}const no=+ui.fixSel;S.conds.fixed=S.conds.fixed.filter(f=>f.no!==no);S.conds.fixed.push({no,k:b.dataset.k});ui.fixSel='';save();render()},
@@ -1642,12 +1744,21 @@ document.addEventListener('submit',e=>{
   if(ui.editNo!=null){const i=S.students.findIndex(x=>x.no===ui.editNo);S.students[i]=s;toast(`${no}番を修正しました`)}else{S.students.push(s);toast(`${no}番を登録しました`)}
   ui.editNo=null;save();render();setTimeout(()=>$('#f_no')&&$('#f_no').focus(),0);
 });
+document.addEventListener('dragstart',e=>{const d=e.target.closest&&e.target.closest('[data-dragno]');if(!d)return;e.dataTransfer.setData('text/plain',JSON.stringify({no:+d.dataset.dragno,from:d.dataset.from||null}));e.dataTransfer.effectAllowed='move';ui.mPick=null});
+document.addEventListener('dragover',e=>{const t=e.target.closest&&e.target.closest('[data-drop]');if(!t)return;e.preventDefault();e.dataTransfer.dropEffect='move';document.querySelectorAll('.over').forEach(x=>{if(x!==t)x.classList.remove('over')});t.classList.add('over')});
+document.addEventListener('dragleave',e=>{const t=e.target.closest&&e.target.closest('[data-drop]');if(t&&!t.contains(e.relatedTarget))t.classList.remove('over')});
+document.addEventListener('drop',e=>{const t=e.target.closest&&e.target.closest('[data-drop]');if(!t)return;e.preventDefault();let d;try{d=JSON.parse(e.dataTransfer.getData('text/plain'))}catch(err){return}
+  if(t.dataset.drop==='list'){if(d.from)manualUnplace(d.no);else render();return}manualPlace(d.no,t.dataset.drop,d.from)});
+document.addEventListener('dragend',()=>document.querySelectorAll('.over').forEach(x=>x.classList.remove('over')));
+document.addEventListener('keydown',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.mk!==undefined&&e.key==='Enter'){e.preventDefault();manualCommit(t,true)}});
 document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset&&t.dataset.mk!==undefined){t.classList.remove('bad');const no=normNo(t.value),x=no!=null?stu(no):null,seat=t.closest('.mseat'),nm=seat&&seat.querySelector('.mnm');if(nm&&!seat.classList.contains('has')){nm.textContent=x?x.name:'';nm.classList.toggle('ghost',!!x);seat.style.setProperty('--nl',x?nameLen(x.name).toFixed(1):4)}return}
   if(t.id==='i_class'){S.className=t.value;save();renderSteps()}
   else if(t.id==='i_free'||t.dataset.freelabel!==undefined){S.freeLabel=t.value.trim()||'自由項目';save()}
   else if(/^per_(from|to)_text$/.test(t.id)){S.period[t.id.split('_')[1]].text=t.value;save();const o=$('#perOut');if(o)o.innerHTML=periodNote();const cb=$('[data-act=clearPeriod]');if(cb)cb.disabled=!periodText();renderSteps()}
 });
 document.addEventListener('change',async e=>{const t=e.target;
+  if(t.dataset&&t.dataset.mk!==undefined){manualCommit(t,false);return}
   if(t.id==='i_rows'||t.id==='i_cols'){const v=Math.max(1,Math.min(12,parseInt(toHalf(t.value))||1));if(t.id==='i_rows')S.rows=v;else S.cols=v;S.disabled=S.disabled.filter(k=>{const [r,c]=P(k);return r<S.rows&&c<S.cols});save();render()}
   else if(t.id==='c_fix'){ui.fixSel=t.value;render()}
   else if(t.id==='c_mix'){S.conds.mixSex=t.checked;save();render()}
@@ -1670,7 +1781,26 @@ window.addEventListener('beforeprint',()=>{if(!$('#printArea').innerHTML&&S.conf
 /* 起動 */
 const ps=document.createElement('style');ps.textContent=PRINT_CSS;document.head.appendChild(ps);
 load();render();
-window.__seki={makePDF,drawPage,S:()=>S,setS:x=>{S=x},solveCond,numberAssign,randomAssign,seatOrder,parseRoster,readXlsx,templateBlob,hintPool,checkHard,integrity,validateConds,computeRuns,sampleData,sameSexPairs,ui,render,PR:()=>PR,pageHTML};
+window.__seki={manualClean,manualResult,makePDF,drawPage,S:()=>S,setS:x=>{S=x},solveCond,numberAssign,randomAssign,seatOrder,parseRoster,readXlsx,templateBlob,hintPool,checkHard,integrity,validateConds,computeRuns,sampleData,sameSexPairs,ui,render,PR:()=>PR,pageHTML};
+}
+
+/* ---------- 作成者へのお問い合わせ（このフォームに書いた内容だけを作成者のGoogleフォームへ送る） ---------- */
+{
+const CT_URL='https://docs.google.com/forms/d/e/1FAIpQLSd8vMmo9R9LyonAQ_6KoVHj225SI-1MzfIYIRIE_NZ6VaykWQ/formResponse',CT_E={kind:'entry.478003594',body:'entry.473825573',name:'entry.1569555798',mail:'entry.734975703'};
+const g=id=>document.getElementById(id);let back=null;
+const open=()=>{back=document.activeElement;g('ctSt').textContent='';g('ctSt').className='ctst';g('ctW').hidden=false;setTimeout(()=>g('ctBody').focus(),30)};
+const close=()=>{g('ctW').hidden=true;if(back&&back.focus)back.focus()};
+g('creditB').onclick=open;g('ctX').onclick=close;
+g('ctW').addEventListener('click',e=>{if(e.target===g('ctW'))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!g('ctW').hidden)close()});
+g('ctF').addEventListener('submit',async e=>{e.preventDefault();const st=g('ctSt'),b=g('ctBody').value.trim(),m=g('ctMail').value.trim();st.className='ctst';
+ if(!b){st.textContent='内容を書いてください。';st.className='ctst ng';g('ctBody').focus();return}
+ if(m&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){st.textContent='メールアドレスの形を確かめてください（なくても送れます）。';st.className='ctst ng';g('ctMail').focus();return}
+ const fd=new URLSearchParams();fd.append(CT_E.kind,(document.querySelector('input[name=ctk]:checked')||{}).value||'その他');fd.append(CT_E.body,'【席替えアプリ】'+b);fd.append(CT_E.name,g('ctName').value.trim()||'（記入なし）');fd.append(CT_E.mail,m||'（記入なし）');
+ g('ctSend').disabled=true;st.textContent='送信しています…';
+ try{await fetch(CT_URL,{method:'POST',mode:'no-cors',body:fd});st.textContent='送信しました。ありがとうございました！';st.className='ctst ok';g('ctBody').value=''}
+ catch(err){st.textContent='送信できませんでした。インターネットにつながっているか確かめて、もう一度押してください。';st.className='ctst ng'}
+ finally{g('ctSend').disabled=false}});
 }
 </script>
 </body></html>
