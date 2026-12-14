@@ -83,10 +83,11 @@ h3{font-size:18px;margin:0 0 10px;font-weight:700}
 .desk.f{background:color-mix(in srgb,var(--fc) 100%,#fff)}
 .desk .l1{display:flex;align-items:baseline;gap:4cqw;white-space:nowrap;overflow:hidden}
 .desk .no{font-weight:900;font-size:clamp(8px,13cqw,20px)}
-.desk.qm .no,.desk.qf .no{display:inline-grid;place-items:center;min-width:1.45em;height:1.45em;padding:0 .12em;border-radius:.18em;border:1px solid rgba(0,0,0,.28);line-height:1}
+.desk.qm .no,.desk.qf .no{display:inline-grid;place-items:center;flex:none;min-width:1.9em;height:1.75em;padding:0 .3em;margin:-3.4cqw 0 0 -5.6cqw;box-sizing:border-box;text-align:center;border-radius:4px 0 5px 0;border-right:1px solid rgba(0,0,0,.22);border-bottom:1px solid rgba(0,0,0,.22);line-height:1}
 .desk.qm .no{background:var(--mc)}
 .desk.qf .no{background:var(--fc)}
 .desk.qm .l1,.desk.qf .l1{align-items:center;overflow:visible}
+.pc .desk.qm .no,.pc .desk.qf .no{border-radius:3px 0 5px 0}
 .desk .kana{font-size:clamp(6px,calc(64cqw / var(--kl,8)),13px);color:#3d4954;overflow:hidden;text-overflow:clip}
 .desk .l2{display:flex;align-items:center;white-space:nowrap;flex:1;min-height:0}
 .desk .sx{flex:none;font-size:clamp(7px,10cqw,15px);font-weight:700;line-height:1.15}
@@ -653,7 +654,7 @@ function dispControls(dark=false){
   const D=S.display;
   return `<div class="dispc ${dark?'dark':''}"><label class="check"><input type="checkbox" data-disp="colorOn" ${D.colorOn?'checked':''}>男女で色分けする</label>
   <div class="colorrow" style="margin:0 0 6px 32px;${D.colorOn?'':'opacity:.45'}"><label>男子 <input type="color" data-dispcolor="male" value="${esc(D.male)}"></label><label>女子 <input type="color" data-dispcolor="female" value="${esc(D.female)}"></label><button class="x" data-act="resetColors">初期の色に戻す</button></div>
-  <div class="colorrow" style="margin:0 0 8px 32px;${D.colorOn?'':'opacity:.45'}"><span class="mut" style="font-size:14px">色をつける場所</span><div class="seg sm"><button class="${D.colorStyle!=='num'?'on':''}" data-act="colorStyle" data-v="card" ${D.colorOn?'':'disabled'}>カード全体</button><button class="${D.colorStyle==='num'?'on':''}" data-act="colorStyle" data-v="num" ${D.colorOn?'':'disabled'}>番号の四角だけ</button></div></div>
+  <div class="colorrow" style="margin:0 0 8px 32px;${D.colorOn?'':'opacity:.45'}"><span class="mut" style="font-size:14px">色をつける場所</span><div class="seg sm"><button class="${D.colorStyle!=='num'?'on':''}" data-act="colorStyle" data-v="card" ${D.colorOn?'':'disabled'}>カード全体</button><button class="${D.colorStyle==='num'?'on':''}" data-act="colorStyle" data-v="num" ${D.colorOn?'':'disabled'}>左上の角だけ</button></div></div>
   <div class="dsub"><b>名前の下に表示する内容</b><span class="mut">（複数選べます）</span></div>
   <div class="dgrid">
   <label class="check"><input type="checkbox" data-disp="showSex" ${D.showSex?'checked':''}>男女</label>
@@ -1123,9 +1124,9 @@ function pageHTML(view,W,H){
     const sxOn=D.showSex&&s.sex,its=subItems(s),sjOn=its.length>0,sub=sxOn||sjOn;
     const nF=Math.min(sub?h*0.36:h*0.42,(w*0.9)/Math.max(nameLen(s.name),NLC)),kF=Math.min(h*0.13,(w*0.66)/(nameLen(s.kana)*0.95)),noF=h*0.16,sbF=h*0.13;
     const sc=D.colorOn&&s.sex==='男'?D.male:D.colorOn&&s.sex==='女'?D.female:null,qn=sc&&D.colorStyle==='num',bg=sc&&!qn?sc:'#fff';
-    const noSt=qn?`;background:${esc(sc)};display:inline-flex;align-items:center;justify-content:center;min-width:${(noF*1.45).toFixed(2)}mm;height:${(noF*1.45).toFixed(2)}mm;border:.25mm solid #000;border-radius:.6mm;line-height:1;padding:0 ${(noF*0.12).toFixed(2)}mm;box-sizing:border-box`:'';
+    const noSt=qn?`;background:${esc(sc)};display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:${(h*0.05+noF*1.25).toFixed(2)}mm;height:${(h*0.05+noF*1.25).toFixed(2)}mm;margin:-${(h*0.05).toFixed(2)}mm 0 0 -${(w*0.04).toFixed(2)}mm;border-right:.25mm solid #000;border-bottom:.25mm solid #000;border-radius:.6mm 0 .8mm 0;line-height:1;padding:0 ${(noF*0.3).toFixed(2)}mm;box-sizing:border-box;text-align:center`:'';
     const subH=sub?`<div class="l3" style="gap:${(w*0.03).toFixed(2)}mm;font-size:${sbF.toFixed(2)}mm">${sxOn?`<span class="sx">${esc(s.sex)}</span>`:''}${sjOn?`<span style="overflow:hidden;text-overflow:ellipsis">${esc(its.join('・'))}</span>`:''}</div>`:'';
-    cells+=`<div class="dk" style="padding:${(h*0.05).toFixed(2)}mm ${(w*0.04).toFixed(2)}mm;background:${esc(bg)}"><div class="l1" style="gap:${(w*0.04).toFixed(2)}mm${qn?';align-items:center':''}"><span class="no" style="font-size:${noF.toFixed(2)}mm${noSt}">${esc(s.no)}</span><span style="font-size:${kF.toFixed(2)}mm">${esc(s.kana)}</span></div><div class="l2"><span class="nm" style="font-size:${nF.toFixed(2)}mm">${esc(s.name)}</span></div>${subH}</div>`;
+    cells+=`<div class="dk" style="padding:${(h*0.05).toFixed(2)}mm ${(w*0.04).toFixed(2)}mm;background:${esc(bg)}"><div class="l1" style="gap:${(w*0.04).toFixed(2)}mm${qn?';align-items:center;overflow:visible':''}"><span class="no" style="font-size:${noF.toFixed(2)}mm${noSt}">${esc(s.no)}</span><span style="font-size:${kF.toFixed(2)}mm">${esc(s.kana)}</span></div><div class="l2"><span class="nm" style="font-size:${nF.toFixed(2)}mm">${esc(s.name)}</span></div>${subH}</div>`;
   }
   const pod=`<div class="pod" style="width:${Math.min(gw*0.42,90).toFixed(2)}mm;height:${podH.toFixed(2)}mm;font-size:${(podH*0.5).toFixed(2)}mm">教卓</div>`;
   const grid=`<div class="pg" style="grid-template-columns:repeat(${C},${w.toFixed(2)}mm);grid-auto-rows:${h.toFixed(2)}mm;gap:${g.toFixed(2)}mm">${cells}</div>`;
@@ -1176,7 +1177,7 @@ function drawPage(view,W,H,dpi){
     ctx.save();rrect(ctx,dx,dy,w,h,1);ctx.clip();ctx.fillStyle='#000';
     const padX=w*0.05,inner=w-padX*2,sxOn=D.showSex&&s.sex,its=subItems(s),sjOn=its.length>0,sub=sxOn||sjOn;
     const noF=h*0.16;ctx.font=`900 ${noF}px ${PFONT}`;const nTxt=String(s.no);let nW;
-    if(qn){const tw=ctx.measureText(nTxt).width,sq=noF*1.4,bw=Math.max(sq,tw+noF*0.3),bx=dx+padX,by=dy+h*0.05;rrect(ctx,bx,by,bw,sq,0.6);ctx.fillStyle=sc;ctx.fill();ctx.lineWidth=0.25;ctx.strokeStyle='#000';ctx.stroke();ctx.fillStyle='#000';ctx.textAlign='center';ctx.fillText(nTxt,bx+bw/2,by+sq*0.5+noF*0.36);ctx.textAlign='left';nW=bw+w*0.04}
+    if(qn){const tw=ctx.measureText(nTxt).width,bh=h*0.06+noF*1.25,bw=Math.max(bh,tw+noF*0.6);ctx.fillStyle=sc;ctx.fillRect(dx,dy,bw,bh);ctx.lineWidth=0.25;ctx.strokeStyle='#000';ctx.beginPath();ctx.moveTo(dx+bw,dy);ctx.lineTo(dx+bw,dy+bh);ctx.lineTo(dx,dy+bh);ctx.stroke();ctx.fillStyle='#000';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(nTxt,dx+bw/2,dy+bh/2+noF*0.04);ctx.textBaseline='alphabetic';ctx.textAlign='left';nW=bw-padX+w*0.04}
     else{ctx.fillText(nTxt,dx+padX,dy+h*0.06+noF*0.9);nW=ctx.measureText(nTxt).width+w*0.04}
     fitText(ctx,s.kana,Math.min(h*0.13,noF*0.8),400,inner-nW);ctx.fillText(s.kana,dx+padX+nW,dy+h*0.06+noF*0.9);
     const nmF=Math.min(sub?h*0.36:h*0.42,(w*0.9)/Math.max(nameLen(s.name),NLC));
@@ -1187,6 +1188,7 @@ function drawPage(view,W,H,dpi){
       if(sxOn){ctx.fillText(s.sex,sx,by);sx+=ctx.measureText(s.sex).width+w*0.04}
       if(sjOn){const t=its.join('・');fitText(ctx,t,sF,400,dx+w-padX-sx);ctx.fillText(t,sx,by)}}
     ctx.restore();
+    if(qn){rrect(ctx,dx,dy,w,h,1);ctx.lineWidth=0.35;ctx.strokeStyle='#000';ctx.stroke()}
   }
   return cv;
 }
