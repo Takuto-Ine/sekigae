@@ -1,0 +1,1676 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>席替えアプリ｜担任のための無料の席替えツール</title>
+<meta name="description" content="高校・中学校の担任向けの無料の席替えアプリ。Excel名簿の読み込み、席の固定・前方指定・2人を離すなどの条件、座席ビンゴや宝箱などの発表演出、生徒目線・教師目線の座席表印刷に対応。インストール・ログイン不要で、生徒のデータは外部に送信されません。">
+<meta name="author" content="稲田拓斗">
+<meta property="og:title" content="席替えアプリ｜担任のための無料の席替えツール">
+<meta property="og:description" content="条件を守った席替え、クラスが盛り上がる発表演出、そのまま掲示できる座席表の印刷まで。ブラウザだけで動き、生徒のデータは外部に送信されません。">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1f4d3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%231f4d3a'/%3E%3Crect x='8' y='8' width='32' height='7' rx='2' fill='none' stroke='white' stroke-width='2.5'/%3E%3Cg fill='%23f0c23a'%3E%3Crect x='8' y='21' width='9' height='7' rx='1.5'/%3E%3Crect x='19.5' y='21' width='9' height='7' rx='1.5'/%3E%3Crect x='31' y='21' width='9' height='7' rx='1.5'/%3E%3Crect x='8' y='32' width='9' height='7' rx='1.5'/%3E%3Crect x='31' y='32' width='9' height='7' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
+<style>.sitefoot{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 28px;color:var(--mut);font-size:13px;line-height:1.7}.sitefoot b{color:var(--ink)}</style>
+</head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday school tool: calm teacher screens, a bold blackboard stage for announcing
+   IDEA the classroom itself: green blackboard band, podium, rows of paper desk cards
+   PICTURE the seating grid, always drawn as the room (podium + desks), large and tappable
+   COLOUR white ground, blackboard green #1f4d3a dominant, chalk yellow #f0c23a accent, paper desks
+   TYPE Zen Kaku Gothic New 900 for numbers/titles, 400-700 for text
+   LAYOUT laptop: settings panel left, room right; phone: stacked, room under controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12171b);--panel:light-dark(#f3f6f4,#1a2126);--ink:light-dark(#17212b,#e6ecef);--mut:light-dark(#56636d,#9eabb4);--line:light-dark(#d3dbd8,#2f3a42);--board:light-dark(#1f4d3a,#235a44);--boardInk:#f4f7f2;--acc:#f0c23a;--err:light-dark(#b8322a,#ff7a6e);--ok:light-dark(#22764d,#5fd39a);--soft:light-dark(#e6efe9,#203029);--mc:#d9e6ff;--fc:#ffe0e6}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--board);color:var(--boardInk);padding-block:18px 0;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px)}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:clamp(26px,3.4vw,36px);font-weight:900;letter-spacing:-.01em;line-height:1.1}
+.brand p{margin:2px 0 0;opacity:.85;font-size:15px}
+.brand .chalk{width:46px;height:46px;flex:none}
+.steps{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
+.steps button{flex:1 0 auto;border:0;background:rgba(255,255,255,.08);color:var(--boardInk);padding:12px 16px;border-radius:10px 10px 0 0;cursor:pointer;font-weight:700;font-size:15px;white-space:nowrap}
+.steps button b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.18);margin-right:8px;font-size:13px}
+.steps button.on{background:var(--bg);color:var(--ink)}
+.steps button.on b{background:var(--board);color:#fff}
+.note{background:#fff4cf;color:#4a3a00;padding:10px 16px;font-size:14px;text-align:center}
+main{padding-block:24px 64px}
+.sec{margin-bottom:36px}
+.sechead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:900;margin:0;line-height:1.2;letter-spacing:-.01em}
+h3{font-size:18px;margin:0 0 10px;font-weight:700}
+.lead{margin:4px 0 0;color:var(--mut);font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.panel+.panel{margin-top:16px}
+.fld{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:14px;color:var(--mut)}
+.fld input,.fld select,.fld textarea{font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.counts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+.counts div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.counts b{display:block;font-size:30px;font-weight:900;line-height:1.1}
+.counts span{font-size:13px;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--board);background:var(--board);color:#fff;font-weight:700;cursor:pointer;font-size:15px;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible,.desk:focus-visible,.hole:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.warnb{background:var(--err);border-color:var(--err)}
+.btn.big{min-height:54px;font-size:17px;padding:10px 24px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.warn{color:var(--err);font-weight:700;margin:6px 0}
+.okc{color:var(--ok);font-weight:700}
+.mut{color:var(--mut);font-size:14px}
+.err-box{border:2px solid var(--err);border-radius:12px;padding:12px 16px;margin:0 0 16px;background:color-mix(in srgb,var(--err) 7%,var(--bg))}
+.err-box h3{color:var(--err);margin-bottom:6px}
+.err-box ul,.okbox ul{margin:0;padding-left:20px}
+.okbox{border:2px solid var(--ok);border-radius:12px;padding:12px 16px;margin:0 0 16px}
+/* room */
+.room{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;margin:0 auto}
+.podium{width:min(42%,260px);border:2px solid var(--board);background:color-mix(in srgb,var(--board) 12%,var(--bg));border-radius:6px;text-align:center;font-weight:900;padding:6px;letter-spacing:.4em;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(4px,.8vw,8px);width:100%}
+.desk{position:relative;container-type:inline-size;aspect-ratio:1.5;border:1.5px solid #4b5a64;border-radius:6px;background:#fffdf7;color:#1a222b;padding:3% 5%;display:flex;flex-direction:column;justify-content:center;overflow:hidden;text-align:left;cursor:default;line-height:1.15}
+.desk.m{background:color-mix(in srgb,var(--mc) 100%,#fff)}
+.desk.f{background:color-mix(in srgb,var(--fc) 100%,#fff)}
+.desk .l1{display:flex;align-items:baseline;gap:4cqw;white-space:nowrap;overflow:hidden}
+.desk .no{font-weight:900;font-size:clamp(8px,13cqw,20px)}
+.desk.qm .no,.desk.qf .no{display:inline-grid;place-items:center;min-width:1.45em;height:1.45em;padding:0 .12em;border-radius:.18em;border:1px solid rgba(0,0,0,.28);line-height:1}
+.desk.qm .no{background:var(--mc)}
+.desk.qf .no{background:var(--fc)}
+.desk.qm .l1,.desk.qf .l1{align-items:center;overflow:visible}
+.desk .kana{font-size:clamp(6px,calc(64cqw / var(--kl,8)),13px);color:#3d4954;overflow:hidden;text-overflow:clip}
+.desk .l2{display:flex;align-items:center;white-space:nowrap;flex:1;min-height:0}
+.desk .sx{flex:none;font-size:clamp(7px,10cqw,15px);font-weight:700;line-height:1.15}
+.desk .nm{font-weight:900;font-size:clamp(8px,calc(90cqw / max(var(--nl,4),var(--nlc,4.4))),56px);white-space:nowrap;line-height:1.1;letter-spacing:-.02em}
+.desk.hasSub .nm{font-size:clamp(8px,min(26cqw,calc(90cqw / max(var(--nl,4),var(--nlc,4.4)))),48px)}
+.desk .sj{display:flex;align-items:center;gap:3cqw;font-size:clamp(6px,10cqw,15px);color:#38444e;white-space:nowrap;overflow:hidden}
+.desk .sjt{overflow:hidden;text-overflow:ellipsis}
+.desk.empty{background:transparent;border-style:dashed;color:var(--mut);align-items:center;font-size:clamp(8px,14cqw,16px)}
+button.desk{cursor:pointer;font:inherit}
+.desk.lay{align-items:center;justify-content:center;font-weight:700;color:#38444e;font-size:clamp(8px,13cqw,15px)}
+.hole{aspect-ratio:1.5;border:1.5px dashed var(--line);border-radius:6px;background:transparent;color:var(--mut);font-size:clamp(9px,1.3vw,13px);cursor:pointer;display:grid;place-items:center;padding:2px}
+.gapcell{aspect-ratio:1.5}
+.desk.sel{outline:4px solid var(--acc);outline-offset:1px}
+.desk.bad{box-shadow:0 0 0 3px var(--err)}
+.desk .badge{position:absolute;right:3%;top:4%;background:var(--board);color:#fff;font-size:clamp(7px,11cqw,13px);border-radius:4px;padding:0 4px;font-weight:700}
+.desk .ord{font-size:clamp(9px,22cqw,22px);font-weight:900;align-self:center}
+/* method cards */
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cards2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cards2 .mcard b{font-size:19px}
+.mcard{border:2px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg);cursor:pointer;text-align:left}
+.mcard b{display:block;font-size:18px;margin-bottom:4px}
+.mcard span{font-size:14px;color:var(--mut)}
+.mcard.on{border-color:var(--board);background:var(--soft)}
+.mcard.on b::before{content:"✓ ";color:var(--board)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--bg);padding:10px 14px;min-height:44px;cursor:pointer;font-weight:500}
+.seg button.on{background:var(--board);color:#fff;font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:700;white-space:nowrap}
+td.n{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.mtx td,.mtx th{text-align:center}
+.mtx td:first-child,.mtx th:first-child{text-align:left}
+.mtx .cur{background:var(--soft)}
+.clist{list-style:none;margin:0;padding:0}
+.clist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:var(--bg)}
+.clist li.bad{border-color:var(--err);color:var(--err)}
+.x{border:0;background:transparent;cursor:pointer;color:var(--mut);font-size:14px;min-height:36px;padding:4px 10px;border-radius:8px}
+.x:hover{background:var(--panel)}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--board)}
+.colorrow{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.colorrow label{display:flex;align-items:center;gap:8px}
+.colorrow input[type=color]{width:52px;height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:2px}
+.pmodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.pmodes .mcard{padding:12px 14px}
+.pmodes .mcard b{font-size:16px}
+.printbar{display:flex;flex-wrap:wrap;gap:16px;align-items:end}
+.paperchip{display:inline-block;background:var(--board);color:#fff;border-radius:8px;padding:6px 12px;font-weight:700}
+.pvwrap{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;margin-top:16px;background:color-mix(in srgb,var(--ink) 8%,var(--bg));padding:16px;border-radius:12px}
+.pv{position:relative;flex:none;box-shadow:0 2px 10px rgba(0,0,0,.25);background:#fff}
+.pv>.page{position:absolute;left:0;top:0;transform-origin:0 0}
+.pvcap{font-size:13px;color:var(--mut);margin-top:4px}
+dialog,.modal{position:fixed;inset:0;background:rgba(10,20,15,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.modal .box{background:var(--bg);color:var(--ink);border-radius:16px;padding:22px;max-width:460px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.modal .box p{margin:6px 0 18px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#1d2a24;color:#fff;padding:12px 20px;border-radius:12px;z-index:60;font-weight:700;max-width:90vw}
+.flow{display:flex;gap:6px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:6px}
+.flow span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.flow span.on{background:var(--board);color:#fff;border-color:var(--board)}
+.stick{position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line);margin-top:16px;z-index:3}
+/* presentation */
+#pres{position:fixed;inset:0;z-index:40;background:#173a2c;background-image:radial-gradient(circle at 20% 10%,rgba(255,255,255,.06),transparent 40%),radial-gradient(circle at 80% 90%,rgba(0,0,0,.25),transparent 50%);color:#f4f7f2;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) max(2vw,12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(2vw,12px,env(safe-area-inset-left,0px))}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.ptitle b{font-size:clamp(20px,2.6vw,32px);font-weight:900;margin-right:12px}
+.ptitle span{font-size:clamp(14px,1.6vw,20px);opacity:.85}
+.pbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pb{min-height:56px;padding:8px 22px;font-size:clamp(16px,1.7vw,22px);font-weight:900;border-radius:12px;border:2px solid #f4f7f2;background:#f0c23a;color:#1b2a20;cursor:pointer}
+.pb.ghost{background:transparent;color:#f4f7f2;border-color:rgba(255,255,255,.5)}
+.pb[disabled]{opacity:.4;cursor:not-allowed}
+.pseg{display:inline-flex;border:2px solid rgba(255,255,255,.5);border-radius:12px;overflow:hidden}
+.pseg button{border:0;background:transparent;color:#fff;min-height:52px;padding:6px 16px;font-size:clamp(14px,1.4vw,18px);font-weight:700;cursor:pointer}
+.pseg button.on{background:#f4f7f2;color:#173a2c}
+.pbody{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-height:0}
+.pbody.withside{grid-template-columns:minmax(0,1fr) minmax(240px,26vw)}
+.pstage{display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0}
+.podium.big{border-color:#f4f7f2;color:#f4f7f2;background:rgba(255,255,255,.1);font-size:clamp(16px,2vw,26px);padding:6px;width:min(36%,420px)}
+.pgridbox{flex:1;width:100%;min-height:0;display:flex;justify-content:center;align-items:flex-start}
+.pgrid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(5px,.8vw,12px);width:100%}
+.pc{aspect-ratio:1.5;position:relative;container-type:inline-size}
+.pc>.desk{position:absolute;inset:0;aspect-ratio:auto;border-width:2px}
+.pc .hid{position:absolute;inset:0;border-radius:6px;background:repeating-linear-gradient(135deg,#2e5f4a 0 10px,#2a5744 10px 20px);border:2px solid rgba(255,255,255,.35);display:grid;place-items:center;font-size:clamp(14px,30cqw,48px);font-weight:900;color:rgba(255,255,255,.75)}
+.pc.tap .hid{cursor:pointer}
+.pc.tap .hid:hover{border-color:#f0c23a}
+.pc .emp{position:absolute;inset:0;border-radius:6px;border:2px dashed rgba(255,255,255,.35);display:grid;place-items:center;font-size:clamp(9px,14cqw,20px);color:rgba(255,255,255,.6)}
+.pc.lit .hid{background:#f0c23a;color:#1b2a20;box-shadow:0 0 0 4px #fff3c4,0 0 30px #f0c23a}
+.pc.hl>.desk,.pc.hl .hid{box-shadow:0 0 0 5px #f0c23a,0 0 28px rgba(240,194,58,.8)}
+.pc.bingo>.desk{box-shadow:0 0 0 5px #ff6b9d,0 0 26px rgba(255,107,157,.9)}
+.pc .spin{position:absolute;inset:0;border-radius:6px;border:3px dashed #f0c23a;background:rgba(0,0,0,.25);display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;font-style:italic}
+.pc .spin small{font-style:normal;font-size:clamp(8px,10cqw,14px);color:#f0c23a;font-weight:700}
+.pc .spin span{font-size:clamp(9px,min(20cqw,calc(80cqw / var(--nl,4))),30px);font-weight:700;opacity:.8;white-space:nowrap}
+.pc .new{animation:flipin .55s ease-out}
+@keyframes flipin{from{transform:perspective(600px) rotateY(90deg)}to{transform:none}}
+.pside{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:16px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.bignum{font-size:clamp(60px,9vw,140px);font-weight:900;line-height:1;color:#f0c23a;text-align:center}
+.bigcap{text-align:center;font-size:18px;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:rgba(255,255,255,.14);border-radius:6px;padding:2px 8px;font-weight:700}
+.hints{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.hints li{background:#fffdf7;color:#1a222b;border-radius:10px;padding:10px 14px;font-size:clamp(17px,1.8vw,24px);font-weight:700}
+.hints li:last-child{animation:pop .35s ease-out}
+.qtitle{font-size:clamp(22px,2.4vw,34px);font-weight:900;color:#f0c23a;line-height:1.2}
+.answer{background:#f0c23a;color:#1b2a20;border-radius:12px;padding:12px;font-size:clamp(24px,3vw,40px);font-weight:900;text-align:center}
+.qtext{width:100%;min-height:80px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);color:#fff;padding:10px;font-size:18px}
+.qshow{font-size:clamp(20px,2.4vw,34px);font-weight:900;text-align:center;background:rgba(255,255,255,.1);border-radius:12px;padding:10px}
+.pover{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:45}
+.pover .cd{font-size:min(40vw,40vh);font-weight:900;color:#f0c23a;text-shadow:0 6px 40px rgba(0,0,0,.5);animation:pop .9s ease-out}
+.pover .bg{font-size:min(16vw,22vh);font-weight:900;color:#ff6b9d;background:rgba(255,255,255,.92);padding:2vh 6vw;border-radius:30px;animation:pop .6s ease-out}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.pcount{font-size:15px;opacity:.85}
+@media (prefers-reduced-motion:reduce){.pc .new,.hints li,.pover .cd,.pover .bg{animation:none}}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.cards3,.cards2{grid-template-columns:minmax(0,1fr)}.pbody.withside{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.steps button{padding:10px 10px;font-size:14px}.steps button b{margin-right:4px}}
+#fxl{position:fixed;inset:0;pointer-events:none;z-index:46}
+#pres.dark{background-color:#071510;background-image:none}
+#pres.dark .podium.big{opacity:.5}
+.pgrid.dim .pc:not(.revd):not(.lit){filter:brightness(.38)}
+.pgrid.dim .pc.lit .hid{background:#fff6d2;color:#1b2a20;box-shadow:0 0 0 4px #fff,0 0 70px 30px rgba(255,238,170,.55)}
+.pcount.strong{font-size:clamp(16px,1.8vw,24px);font-weight:900;color:#f0c23a;opacity:1}
+.podrow{display:flex;align-items:center;justify-content:center;gap:16px;width:100%}
+.podrow .podium.big{flex:none}
+.gacha{width:clamp(56px,6.5vw,84px);flex:none}
+.gacha svg{display:block;width:100%;height:auto;overflow:visible}
+.gacha .handle{transform-box:view-box;transform-origin:45px 82px;transition:transform .3s ease-in-out}
+.gacha .handle.turn{transform:rotate(180deg)}
+.pc .frame{position:absolute;inset:0;border-radius:6px;border:2px dashed rgba(255,255,255,.4)}
+.pc .desk.old{opacity:.92}
+.flyer{position:fixed;container-type:inline-size;filter:drop-shadow(0 10px 12px rgba(0,0,0,.5))}
+.flyer>.desk{position:absolute;inset:0;aspect-ratio:auto;border-width:2px}
+.desk.land{animation:land .45s ease-out}
+@keyframes land{0%{transform:scale(1.14)}55%{transform:scale(.93)}100%{transform:none}}
+.desk.glow1{animation:glow1 1.2s ease-out}
+@keyframes glow1{0%,100%{box-shadow:none}35%{box-shadow:0 0 0 5px #fff3a0,0 0 30px #f0c23a}}
+.fadein{animation:fadein .6s both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.pc .dom{animation:domrise .3s .16s both;transform-origin:50% 0}
+@keyframes domrise{from{transform:perspective(500px) rotateX(-90deg)}to{transform:none}}
+.pc .hid.fall{animation:domfall .18s ease-in forwards;transform-origin:50% 100%}
+@keyframes domfall{to{transform:perspective(500px) rotateX(90deg);opacity:0}}
+.conf{position:fixed;width:9px;height:14px;border-radius:2px}
+.pc .washi{position:absolute;inset:0;border-radius:6px;background:#efe4cc;background-image:repeating-linear-gradient(115deg,rgba(150,120,70,.09) 0 2px,transparent 2px 7px),repeating-linear-gradient(25deg,rgba(255,255,255,.4) 0 1px,transparent 1px 9px);border:2px solid #cdb98f;box-shadow:inset 0 0 14px rgba(120,90,40,.3)}
+.pc.tap .washi{cursor:pointer}
+.pc.tap .washi:hover{border-color:#f0c23a}
+.pc .seal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-3deg);background:#b3261e;color:#fff4e0;font-weight:900;writing-mode:vertical-rl;padding:4cqw 2.5cqw;font-size:clamp(9px,12cqw,20px);border-radius:2px;box-shadow:0 2px 4px rgba(0,0,0,.4);letter-spacing:.1em;font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+.pc .washi.peel .seal{animation:peel .4s ease-in forwards}
+@keyframes peel{to{transform:translate(40%,-170%) rotate(35deg);opacity:0}}
+.pc .washi.peel{animation:fadeout .3s .3s forwards}
+@keyframes fadeout{to{opacity:0}}
+.desk.fude{background:#fbf7ec!important}
+.desk.fude .nm{animation:ink .85s .45s both;font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;font-weight:900}
+@keyframes ink{from{clip-path:inset(0 100% 0 0);filter:blur(1.5px)}to{clip-path:inset(0 -5% 0 0);filter:none}}
+.desk.fude .no{color:#c0272d;border:2px solid #c0272d;border-radius:50%;padding:0 .22em;animation:stamp .3s 1.25s both}
+@keyframes stamp{from{transform:scale(2.4) rotate(-12deg);opacity:0}70%{transform:scale(.9);opacity:1}to{transform:none;opacity:1}}
+.chest{position:absolute;inset:3% 10% 2%;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer}
+.chest svg{display:block;width:100%;height:auto;overflow:visible}
+.chest .clid{position:relative;z-index:2;margin-bottom:-1px;transform-origin:50% 100%;transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
+.chest .cbase{position:relative;z-index:1}
+.chest .cglow{position:absolute;left:8%;right:8%;bottom:28%;height:70%;background:radial-gradient(closest-side,rgba(255,230,130,.95),rgba(255,200,60,0));opacity:0;transition:opacity .3s .12s;z-index:1}
+.pc.tap:hover .chest .clid{transform:perspective(260px) rotateX(14deg)}
+.chest.open .clid{transform:perspective(260px) rotateX(76deg)!important}
+.chest.open .cglow{opacity:1}
+.chest .rise{position:absolute;left:4%;right:4%;bottom:38%;z-index:3;background:#fffdf3;color:#1a222b;font-weight:900;text-align:center;border-radius:4px;padding:3% 4%;font-size:clamp(8px,min(15cqw,calc(82cqw / var(--nl,4))),24px);white-space:nowrap;overflow:hidden;box-shadow:0 0 18px rgba(255,220,120,.9);animation:rise .5s .25s both}
+@keyframes rise{from{transform:translateY(70%);opacity:0}to{transform:none;opacity:1}}
+.desk.op{box-shadow:inset 0 0 0 3px #d4a017}
+.emp.op{border-color:#d4a017!important;color:#f0c23a!important}
+.pc .hid.cap{display:grid;place-items:center;cursor:pointer}
+.minicap{width:28%;aspect-ratio:1;border-radius:50%;background:linear-gradient(#ff6b9d 50%,#fafafa 50%);border:2px solid rgba(0,0,0,.35);opacity:.85}
+.capsule{position:fixed;width:40px;height:40px;margin:-20px 0 0 -20px}
+.capsule .ct,.capsule .cb{position:absolute;left:0;width:40px;height:20px;box-sizing:border-box;transition:transform .25s}
+.capsule .ct{top:0;border-radius:20px 20px 0 0;background:var(--c);border:2px solid rgba(0,0,0,.4);border-bottom:0}
+.capsule .cb{bottom:0;border-radius:0 0 20px 20px;background:#fafafa;border:2px solid rgba(0,0,0,.4)}
+.capsule.split .ct{transform:translate(-8px,-18px) rotate(-28deg)}
+.capsule.split .cb{transform:translate(6px,12px) rotate(12deg)}
+.capsule .paper{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0);background:#fffdf3;color:#222;border:1px solid #b9b19a;padding:4px 10px;font-size:18px;font-weight:900;white-space:nowrap;border-radius:3px;transition:transform .22s .05s;z-index:2}
+.capsule.split .paper{transform:translate(-50%,-50%) scale(1)}
+.pside.board{background-color:#b58450;background-image:radial-gradient(rgba(0,0,0,.18) 1px,transparent 1.6px),radial-gradient(rgba(255,255,255,.13) 1px,transparent 1.6px);background-size:7px 7px,11px 11px;background-position:0 0,3px 5px;border:10px solid #6b4423;border-radius:10px;box-shadow:inset 0 0 20px rgba(0,0,0,.35);color:#1a222b}
+.board .bhead{position:relative;background:#fff;padding:12px 14px 10px;font-weight:900;font-size:clamp(20px,2.2vw,30px);transform:rotate(-1.5deg);box-shadow:0 3px 7px rgba(0,0,0,.35);line-height:1.25}
+.board .pin::before{content:"";position:absolute;top:-7px;left:50%;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff9a9a,#b3261e);box-shadow:0 2px 3px rgba(0,0,0,.45);transform:translateX(-50%)}
+.board .notes{list-style:none;padding:0;margin:4px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.board .notes li{position:relative;background:var(--nc);padding:16px 10px 12px;font-weight:700;font-size:clamp(16px,1.6vw,21px);line-height:1.35;transform:rotate(var(--r));box-shadow:0 5px 9px rgba(0,0,0,.35);min-height:72px}
+.board .notes li:last-child{animation:stick .35s ease-out}
+@keyframes stick{from{transform:scale(1.35) rotate(9deg);opacity:0}}
+.board .bslot{border:3px dashed rgba(60,30,5,.55);border-radius:10px;min-height:60px;display:grid;place-items:center;font-weight:900;font-size:28px;color:rgba(60,30,5,.6);background:rgba(255,255,255,.2)}
+.board .pcount,.board .bnote{color:#2b1a0a;opacity:1;font-weight:700}
+.board .pb.ghost{color:#2b1a0a;border-color:#2b1a0a;background:rgba(255,255,255,.35)}
+.tagfly{position:fixed;background:#fffdf3;border:3px solid #c0272d;border-radius:10px;color:#1a222b;font-weight:900;font-size:22px;display:grid;place-items:center;transform-origin:0 0;white-space:nowrap;overflow:hidden;box-shadow:0 8px 16px rgba(0,0,0,.45)}
+.track{position:relative;height:46px;margin-top:8px;flex:none;background:linear-gradient(#c0603f,#9c4630);border-radius:23px;border:2px solid rgba(255,255,255,.55)}
+.track .lane{position:absolute;left:14px;right:14px;top:50%;border-top:2px dashed rgba(255,255,255,.55)}
+.track .tcount{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-weight:900;font-size:15px;background:rgba(0,0,0,.25);padding:0 8px;border-radius:10px}
+.track .tape{position:absolute;right:34px;top:-8px;bottom:-8px;width:5px;background:repeating-linear-gradient(#fff 0 6px,#e33 6px 12px);transform-origin:50% 0}
+.track .tape.broke{animation:broke .6s forwards}
+@keyframes broke{to{transform:rotate(55deg) scaleY(.6);opacity:.15}}
+.track .runner{position:absolute;bottom:3px;width:40px;height:40px;transform:translateX(-50%);transition:left .45s ease}
+.track .runner svg{width:100%;height:100%;animation:bob .35s ease-in-out infinite alternate}
+.track .runner.win svg{animation:none;transform:scale(1.2)}
+@keyframes bob{to{transform:translateY(-3px)}}
+#pres.rm .new,#pres.rm .land,#pres.rm .dom,#pres.rm .glow1,#pres.rm .hints li,#pres.rm .notes li{animation:fadein .25s both!important}
+#pres.rm .runner svg{animation:none}
+@media (prefers-reduced-motion:reduce){.track .runner svg{animation:none}}
+.seat{aspect-ratio:1.5;border-radius:6px;cursor:pointer;padding:0;transition:background-color .15s,border-color .15s,transform .1s}
+.seat:active{transform:scale(.94)}
+.seat:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seat.on{background:light-dark(#3f8a63,#4fa57a);border:2px solid light-dark(#1f4d3a,#8fd3ad)}
+.seat.on:hover{background:light-dark(#347554,#5cb88a)}
+.seat.off{background:light-dark(#eef1f0,#1c2328);background-image:repeating-linear-gradient(135deg,transparent 0 6px,light-dark(rgba(0,0,0,.06),rgba(255,255,255,.06)) 6px 12px);border:2px dashed light-dark(#b9c3bf,#3d4a52)}
+.seat.off:hover{border-color:var(--board)}
+.tapnote{display:flex;align-items:center;gap:8px;justify-content:center;background:light-dark(#fff6d6,#2e2a17);border:1px solid light-dark(#f0d98a,#5a4d1c);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:15px;text-align:center}
+.tapicon{font-size:20px;line-height:1}
+.legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-bottom:12px;font-size:14px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .sw{display:inline-block;width:30px;height:20px;border-radius:4px}
+.legend .sw.on{background:light-dark(#3f8a63,#4fa57a);border:2px solid light-dark(#1f4d3a,#8fd3ad)}
+.legend .sw.off{background:light-dark(#eef1f0,#1c2328);border:2px dashed light-dark(#b9c3bf,#3d4a52)}
+.rhead{width:100%;display:flex;justify-content:flex-end}
+.rperiod{font-weight:700;font-size:15px;color:var(--ink);text-align:right}
+.pstage{position:relative}
+.pperiod{position:absolute;top:0;right:0;max-width:30%;text-align:right;font-weight:700;font-size:clamp(13px,1.4vw,20px);line-height:1.35}
+.datebox{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.datebox .fld{margin:0}
+.datebox .tilde{padding-bottom:10px;font-weight:700}
+.perbox{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:12px;margin:0 0 12px}
+.perhead{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;font-size:15px}
+.perrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;margin-bottom:10px}
+.perrow input{grid-column:1/-1}
+.perlab{font-size:14px;color:var(--mut);white-space:nowrap}
+.perrow input{font-size:16px;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink);width:100%}
+.seg.sm button{min-height:40px;padding:6px 10px;font-size:14px}
+.x[disabled]{opacity:.4;cursor:default}
+.pernote{margin:4px 0;font-size:14px}
+.dispdet{margin:0 0 14px;border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:var(--panel)}
+.dispdet summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
+.pdisp{position:absolute;right:max(2vw,12px);top:calc(env(safe-area-inset-top,0px) + 80px);z-index:47;background:#fffdf7;color:#1a222b;border-radius:14px;padding:14px 18px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:17px;min-width:280px}
+.pdisp .pb.ghost{color:#1a222b;border-color:#1a222b;margin-top:6px}
+.pdisp .x{color:#38444e}
+.nw{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cautionbox{border:2px solid #d99a00;background:light-dark(#fff7dc,#2e2610);border-radius:12px;padding:10px 16px;margin:0 0 14px}
+.freecfg{margin-top:16px}
+.dsub{margin:8px 0 2px;font-size:15px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0 12px}
+.freechk{grid-column:1/-1;gap:8px}
+.check .freelab{width:min(220px,100%);height:auto;accent-color:auto}
+.freelab{font-size:16px;min-height:38px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--bg);color:var(--ink);width:min(220px,100%)}
+.pdisp .freelab{background:#fff;color:#1a222b;border-color:#bbb}
+#printArea{display:none}
+@media print{
+  :root{padding:0!important}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important}
+  html,body{background:#fff!important;margin:0!important;padding:0!important}
+}
+</style>
+
+<div id="app">
+  <header class="top band">
+    <div class="wrap">
+      <div class="brand">
+        <svg class="chalk" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="6" width="40" height="10" rx="2" fill="none" stroke="#f4f7f2" stroke-width="2.5"/><g fill="#f0c23a"><rect x="6" y="22" width="10" height="7" rx="1.5"/><rect x="19" y="22" width="10" height="7" rx="1.5"/><rect x="32" y="22" width="10" height="7" rx="1.5"/><rect x="6" y="34" width="10" height="7" rx="1.5"/><rect x="32" y="34" width="10" height="7" rx="1.5"/></g><rect x="19" y="34" width="10" height="7" rx="1.5" fill="none" stroke="#f4f7f2" stroke-dasharray="2 2"/></svg>
+        <div><h1>席替えアプリ</h1><p id="clsLabel"></p></div>
+      </div>
+      <nav class="steps" id="steps" aria-label="手順"></nav>
+    </div>
+  </header>
+  <div id="saveNote" class="note" hidden>この環境ではブラウザ内に保存できません。開いている間は操作できますが、閉じると入力内容は消えます。</div>
+  <main class="band"><div class="wrap" id="view"></div></main>
+  <footer class="sitefoot">作成：<b>稲田拓斗</b>　／　名簿や座席表は、このブラウザの中だけに保存されます。生徒のデータが外部に送信されることはありません。<br>このページを保存（Ctrl+S）すると、ネットにつながっていないパソコンでも使えます。</footer>
+</div>
+<div id="pres" hidden></div>
+<div id="modal" class="modal" hidden></div>
+<div id="toast" hidden></div>
+<div id="printArea"></div>
+<style id="pageStyle"></style>
+
+<script>
+{
+/* ========== 基本 ========== */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const K=(r,c)=>r+','+c;
+const P=k=>k.split(',').map(Number);
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const STORE='sekigae-app-v1';
+const PAPER={A3:[297,420],A4:[210,297],A5:[148,210],B4:[257,364],B5:[182,257]};
+const PAPERNAME={A3:'A3',A4:'A4',A5:'A5',B4:'B4（JIS）',B5:'B5（JIS）'};
+const MODES=[
+ ['instant','すぐに表示','確定した座席表をそのまま表示'],
+ ['slot','スロット','名前が流れ、ストップで決定'],
+ ['flip','カードめくり','机をタップしてめくる'],
+ ['all','一斉発表','カウントダウンで全員を表示'],
+ ['bingo','座席ビンゴ','出席番号を抽選。３席以上そろえばビンゴ'],
+ ['roulette','座席ルーレット','ライトが回り、止まった席を発表'],
+ ['treasure','教室の宝箱','宝箱やカプセルを開けると名前が出る'],
+ ['seatquiz','席替えクイズ','ヒントから座る人を当てる']];
+const METHODS={cond:['条件付きランダム','登録した条件を守ってランダムに配置'],random:['完全ランダム','条件を使わず、使える机にランダムに配置'],number:['出席番号順','出席番号の小さい順に並べる']};
+
+const defState=()=>({className:'1年1組',rows:7,cols:6,disabled:[],students:[],
+ display:{colorOn:true,colorStyle:'card',male:'#d9e6ff',female:'#ffe0e6',showSubject:true,showSex:true,showClub:false,showCom:false,showFree:false},
+ method:'cond',numOrder:{dir:'row',start:'left'},
+ conds:{fixed:[],zone:[],apart:[],mixSex:true},
+ draft:null,confirmed:null,
+ hint:{club:true,committee:true,free:true,subject:true,range:true,parity:true},freeLabel:'自由項目',
+ period:{from:{mode:'date',date:'',text:''},to:{mode:'date',date:'',text:''}},
+ present:{mode:'bingo',slotUnit:'seat',flow:'checked',fx:{all:'countdown',roulette:'spot',flip:'card',treasure:'chest',seatquiz:'board',goal:false,sound:false,reduce:false}},prev:null,
+ print:{size:'A4',orient:'land',out:'both'}});
+let S=defState(), canSave=true;
+const ui={step:1,editNo:null,paste:false,pending:null,fixSel:'',sel:null,genErr:null,printOpen:false,confirmErr:null};
+
+function load(){
+  try{
+    const t='__t';localStorage.setItem(t,'1');localStorage.removeItem(t);
+    const raw=localStorage.getItem(STORE);
+    if(raw){const d=JSON.parse(raw),b=defState();S=Object.assign(b,d);for(const k of ['display','numOrder','conds','hint','present','print'])S[k]=Object.assign(defState()[k],d[k]||{});S.period=normPeriod(d.period);S.present.fx=Object.assign(defState().present.fx,(d.present&&d.present.fx)||{});S.present.fx.goal=false;S.present.fx.flip='card';if(S.present.fx.all==='domino')S.present.fx.all='countdown';if(!MODES.some(m=>m[0]===S.present.mode))S.present.mode='bingo'}
+  }catch(e){canSave=false}
+  $('#saveNote').hidden=canSave;
+}
+function save(){if(!canSave)return;try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){canSave=false;$('#saveNote').hidden=false}}
+
+/* ========== 教室・名簿のヘルパー ========== */
+function isEnabled(k,L=S){const [r,c]=P(k);return r>=0&&c>=0&&r<L.rows&&c<L.cols&&!L.disabled.includes(k)}
+function enabledSeats(L=S){const o=[];for(let r=0;r<L.rows;r++)for(let c=0;c<L.cols;c++){const k=K(r,c);if(!L.disabled.includes(k))o.push(k)}return o}
+function nbrs(k,mode,L=S){const [r,c]=P(k);const cand=mode==='row'?[[r,c-1],[r,c+1]]:[[r,c-1],[r,c+1],[r-1,c],[r+1,c]];return cand.map(([a,b])=>K(a,b)).filter(x=>isEnabled(x,L))}
+function adjacent(a,b,mode){const [r1,c1]=P(a),[r2,c2]=P(b);if(r1===r2&&Math.abs(c1-c2)===1)return true;return mode==='adj'&&c1===c2&&Math.abs(r1-r2)===1}
+const seatName=k=>{const [r,c]=P(k);return `前から${r+1}段目・左から${c+1}列目`};
+const sorted=()=>S.students.slice().sort((a,b)=>a.no-b.no);
+const stu=no=>S.students.find(s=>s.no===no);
+const lab=no=>{const s=stu(no);return s?`${no}番 ${s.name}`:`${no}番（名簿にいません）`};
+function sig(){const st=sorted().map(s=>[s.no,s.name,s.kana,s.sex].join('|')).join(';');const str=[S.rows,S.cols,S.disabled.slice().sort().join(' '),st].join('#');let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))|0;return String(h>>>0)+':'+S.students.length}
+const nameLen=s=>[...String(s||'')].reduce((a,ch)=>a+(ch===' '||ch==='　'?0.4:/[\x00-\x7f]/.test(ch)?0.56:1),0)||1;
+
+/* ========== 正規化・名簿の解析 ========== */
+const toHalf=s=>String(s??'').replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-0xFEE0)).replace(/[ 　]/g,' ').trim();
+function normNo(v){const s=toHalf(v);if(!/^\d+(\.0+)?$/.test(s))return null;const n=parseInt(s,10);return n>0?n:null}
+function normSex(v){const s=toHalf(v);if(/^(男|男子|M|m|male|Male|MALE)$/.test(s))return '男';if(/^(女|女子|F|f|female|Female|FEMALE)$/.test(s))return '女';return null}
+const FIELDS=[['no','出席番号',/^(出席番号|番号|No\.?|NO)$/],['kana','ふりがな',/^(ふりがな|フリガナ|よみがな|読み)$/],['sex','男女',/^(男女|性別)$/],['name','漢字氏名',/^(漢字氏名|氏名|名前)$/],['subject','選択科目',/^(選択科目|科目)$/],['club','部活動',/^(部活動|部活)$/],['committee','委員会・係',/^(委員会・係|委員会･係|委員会\/係|委員会係|委員会|委員|係)$/],['free','自由項目',/^(自由項目|自由設定枠|自由枠|自由)$/]];
+function parseRoster(rows){
+  // rows: [{line, cells:[...]}]
+  const errors=[],students=[];
+  const filled=rows.filter(r=>r.cells.some(c=>toHalf(c)!==''));
+  if(!filled.length)return {students,errors:['データがありません。'],header:false};
+  let map=null,start=0,freeHead='';const first=filled[0].cells.map(c=>toHalf(c));
+  if(first.some(c=>FIELDS.some(f=>f[2].test(c)))){
+    map={};FIELDS.forEach(([key,,re])=>{const i=first.findIndex(c=>re.test(c));if(i>=0)map[key]=i});
+    if(map.free==null){const fl=toHalf(S.freeLabel);let i=fl?first.findIndex(c=>c===fl):-1;const used=new Set(Object.values(map));if(i<0)i=first.findIndex((c,j)=>c&&!used.has(j));if(i>=0&&!used.has(i)){map.free=i;freeHead=first[i]}}
+    const miss=FIELDS.slice(0,4).filter(f=>map[f[0]]==null).map(f=>f[1]);
+    if(miss.length)return {students,errors:[`${filled[0].line}行目（見出し）：「${miss.join('」「')}」の列が見つかりません。`],header:true};
+    start=1;
+  }else{map={no:0,kana:1,sex:2,name:3,subject:4,club:5,committee:6,free:7}}
+  const seen=new Map();
+  for(const row of filled.slice(start)){
+    const g=key=>map[key]==null?'':String(row.cells[map[key]]??'').trim();
+    const L=row.line+'行目';const s={no:normNo(g('no')),kana:g('kana'),sex:normSex(g('sex')),name:g('name'),subject:g('subject'),club:g('club'),committee:g('committee'),free:g('free')};
+    const e=[];
+    if(g('no')==='')e.push('出席番号が空欄です');else if(s.no==null)e.push(`出席番号「${g('no')}」が正の整数ではありません`);
+    if(!s.kana)e.push('ふりがなが空欄です');
+    if(g('sex')==='')s.sex='';else if(!s.sex)e.push(`男女「${g('sex')}」は「男」か「女」で入力してください`);
+    if(!s.name)e.push('漢字氏名が空欄です');
+    if(s.no!=null){if(seen.has(s.no))e.push(`出席番号${s.no}が${seen.get(s.no)}と重複しています`);else seen.set(s.no,L)}
+    if(e.length)errors.push(`${L}：${e.join('／')}`);else students.push(s);
+  }
+  if(!students.length&&!errors.length)errors.push('生徒の行がありません。');
+  return {students,errors,header:start===1,freeHead};
+}
+function parsePaste(text){
+  const lines=text.replace(/\r/g,'').split('\n');
+  const useTab=lines.some(l=>l.includes('\t'));
+  return lines.map((l,i)=>({line:i+1,cells:useTab?l.split('\t'):l.split(/[,，]/)}));
+}
+
+/* ========== xlsx 書き出し（ブラウザ内） ========== */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipStore(files){
+  const enc=new TextEncoder(),parts=[],central=[];let off=0;
+  for(const f of files){
+    const nm=enc.encode(f.name),d=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(d);
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer),nm,d);
+    const cd=new DataView(new ArrayBuffer(46));
+    cd.setUint32(0,0x02014b50,true);cd.setUint16(4,20,true);cd.setUint16(6,20,true);cd.setUint16(8,0x0800,true);cd.setUint16(10,0,true);cd.setUint16(12,0,true);cd.setUint16(14,0x21,true);cd.setUint32(16,crc,true);cd.setUint32(20,d.length,true);cd.setUint32(24,d.length,true);cd.setUint16(28,nm.length,true);cd.setUint32(42,off,true);
+    central.push(new Uint8Array(cd.buffer),nm);
+    off+=30+nm.length+d.length;
+  }
+  const cdSize=central.reduce((a,b)=>a+b.length,0);
+  const e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const xe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const colL=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-1-m)/26}return s};
+function sheetXml(rows,widths,{freeze=false,headStyle=true}={}){
+  const cols='<cols>'+widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')+'</cols>';
+  const data=rows.map((r,ri)=>`<row r="${ri+1}">`+r.map((v,ci)=>{if(v===''||v==null)return '';const ref=colL(ci)+(ri+1),st=headStyle&&ri===0?' s="1"':'';return typeof v==='number'?`<c r="${ref}"${st}><v>${v}</v></c>`:`<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${xe(v)}</t></is></c>`}).join('')+'</row>').join('');
+  const view=freeze?'<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>':'<sheetViews><sheetView workbookViewId="0"/></sheetViews>';
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${view}<sheetFormatPr defaultRowHeight="18"/>${cols}<sheetData>${data}</sheetData></worksheet>`;
+}
+const HEAD=['出席番号','ふりがな','男女','漢字氏名','選択科目','部活動','委員会・係','自由項目'];
+function templateBlob(){
+  const W=[10,20,7,18,14,18,18,18];
+  const s1=sheetXml([HEAD],W,{freeze:true});
+  const ex=[HEAD,[1,'あおやま たろう','男','青山 太郎','音楽Ⅰ','陸上競技部','図書委員会','さくら中学校'],[2,'いとう はなこ','女','伊藤 花子','美術Ⅰ','','黒板係',''],[],
+   ['入力のしかた'],['・「名簿」シートの２行目から、１人１行で入力してください。'],['・出席番号・ふりがな・漢字氏名は必ず入力します。'],['・男女を入れる場合は「男」または「女」と入力します。'],['・男女・選択科目・部活動・委員会・係・自由項目は空欄でもかまいません（上の伊藤さんは部活動が空欄の例です）。'],['・「自由項目」の見出しは、出身中学・住んでいる地域など、好きな名前に書きかえてかまいません。読み込むと、その見出しが項目名になります。'],['・出席番号は半角・全角どちらでもかまいません。「01」と「1」は同じ番号として扱います。'],['・このシート（記入例）のデータはアプリに読み込まれません。']];
+  const s2=sheetXml(ex,W);
+  const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Yu Gothic"/><family val="3"/><charset val="128"/></font><font><b/><sz val="11"/><name val="Yu Gothic"/><family val="3"/><charset val="128"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCEBE2"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  const wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="名簿" sheetId="1" r:id="rId1"/><sheet name="記入例" sheetId="2" r:id="rId2"/></sheets></workbook>';
+  const wbr='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  const ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+  return zipStore([{name:'[Content_Types].xml',data:ct},{name:'_rels/.rels',data:rels},{name:'xl/workbook.xml',data:wb},{name:'xl/_rels/workbook.xml.rels',data:wbr},{name:'xl/styles.xml',data:styles},{name:'xl/worksheets/sheet1.xml',data:s1},{name:'xl/worksheets/sheet2.xml',data:s2}]);
+}
+
+/* ========== xlsx 読み込み（ブラウザ内） ========== */
+async function unzip(buf){
+  const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;
+  for(let i=u.length-22;i>=Math.max(0,u.length-70000);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}
+  if(e<0)throw new Error('xlsx形式のファイルではありません');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out={},dec=new TextDecoder();
+  for(let i=0;i<n;i++){
+    if(dv.getUint32(p,true)!==0x02014b50)throw new Error('ファイルが壊れています');
+    const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=dec.decode(u.subarray(p+46,p+46+nl)).replace(/^\//,'');p+=46+nl+xl+cl;
+    const st=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);
+    out[name.toLowerCase()]={m,raw:u.slice(st,st+cs)};
+  }
+  return out;
+}
+async function zText(z,name){
+  const f=z[name.toLowerCase()];if(!f)return null;let d;
+  if(f.m===0)d=f.raw;else if(f.m===8){const ds=new DecompressionStream('deflate-raw');d=new Uint8Array(await new Response(new Blob([f.raw]).stream().pipeThrough(ds)).arrayBuffer())}else throw new Error('対応していない圧縮形式です');
+  return new TextDecoder().decode(d);
+}
+const unx=s=>s.replace(/&(lt|gt|amp|quot|apos|#x[0-9a-f]+|#\d+);/gi,(m,g)=>({lt:'<',gt:'>',amp:'&',quot:'"',apos:"'"}[g.toLowerCase()]??(g[1]==='x'||g[1]==='X'?String.fromCodePoint(parseInt(g.slice(2),16)):String.fromCodePoint(parseInt(g.slice(1),10)))));
+const attr=(s,n)=>{const m=s.match(new RegExp('(?:^|\\s)'+n+'="([^"]*)"'));return m?unx(m[1]):null};
+const tText=x=>[...x.replace(/<rPh\b[\s\S]*?<\/rPh>/g,'').replace(/<phoneticPr\b[^>]*\/>/g,'').matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(m=>unx(m[1])).join('');
+async function readXlsx(buf){
+  const z=await unzip(buf);
+  const wb=await zText(z,'xl/workbook.xml'),rel=await zText(z,'xl/_rels/workbook.xml.rels');
+  if(!wb||!rel)throw new Error('Excelのブック情報が読み取れません');
+  const sheets=[...wb.matchAll(/<sheet\b[^>]*>/g)].map(m=>({name:attr(m[0],'name'),rid:(m[0].match(/\s[\w]+:id="([^"]+)"/)||[])[1]}));
+  const rels={};for(const m of rel.matchAll(/<Relationship\b[^>]*>/g))rels[attr(m[0],'Id')]=attr(m[0],'Target');
+  const sh=sheets.find(s=>s.name==='名簿')||sheets.find(s=>s.name!=='記入例')||sheets[0];
+  if(!sh)throw new Error('シートがありません');
+  let t=rels[sh.rid]||'';t=t.startsWith('/')?t.slice(1):'xl/'+t.replace(/^\.\//,'');
+  const xml=await zText(z,t);if(!xml)throw new Error('シートが読み取れません');
+  const ssx=await zText(z,'xl/sharedStrings.xml');
+  const ss=ssx?[...ssx.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)].map(m=>tText(m[1])):[];
+  const rows=[];let auto=0;
+  for(const rm of xml.matchAll(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g)){
+    const rn=parseInt(attr(rm[1],'r'))||auto+1;auto=rn;const cells=[];let ci=-1;
+    for(const cm of (rm[2]||'').matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)){
+      const ref=attr(cm[1],'r'),ty=attr(cm[1],'t');ci=ref?ref.replace(/\d+/g,'').split('').reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1:ci+1;
+      const body=cm[2]||'';let v='';
+      if(ty==='s'){const m=body.match(/<v>([\s\S]*?)<\/v>/);v=m?(ss[+m[1]]??''):''}
+      else if(ty==='inlineStr')v=tText(body);
+      else{const m=body.match(/<v>([\s\S]*?)<\/v>/);v=m?unx(m[1]):''}
+      cells[ci]=v;
+    }
+    for(let i=0;i<cells.length;i++)if(cells[i]==null)cells[i]='';
+    rows.push({line:rn,cells});
+  }
+  return {sheet:sh.name,rows};
+}
+
+/* ========== ファイル保存 ========== */
+const dlP=(window.claude&&typeof window.claude.use==='function')?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+const inArtifact=!!window.claude;
+async function saveFile(name,blob){
+  const dl=await dlP;
+  if(dl){try{await dl.save({filename:name,data:blob});toast('ファイルを保存しました')}catch(e){toast(e&&e.code==='declined'?'保存を取り消しました':'この画面ではファイルを保存できませんでした')}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('ファイルを保存しました');
+}
+
+/* ========== 座席表の期間 ========== */
+const WD='日月火水木金土';
+function fmtDate(v,withYear){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return '';const d=new Date(+m[1],+m[2]-1,+m[3]);return `${withYear?d.getFullYear()+'年':''}${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`}
+function normPeriod(p){
+  const one=v=>v&&typeof v==='object'?{mode:v.mode==='text'?'text':'date',date:v.date||'',text:v.text||''}:{mode:'date',date:typeof v==='string'?v:'',text:''};
+  return {from:one(p&&p.from),to:one(p&&p.to)};
+}
+const pVal=x=>x.mode==='text'?x.text.trim():x.date;
+function periodText(){
+  const P0=S.period,f=P0.from,t=P0.to,fv=pVal(f),tv=pVal(t);if(!fv&&!tv)return '';
+  const yNow=new Date().getFullYear(),yf=f.mode==='date'&&fv?+fv.slice(0,4):null,yt=t.mode==='date'&&tv?+tv.slice(0,4):null;
+  const showY=!!((yf&&yf!==yNow)||(yt&&yt!==yNow)||(yf&&yt&&yf!==yt));
+  const fs=fv?(f.mode==='date'?fmtDate(fv,showY):fv):'',ts=tv?(t.mode==='date'?fmtDate(tv,showY&&!(yf&&yt===yf)):tv):'';
+  if(fs&&ts)return `${fs}〜${ts}`;
+  return fs?`${fs}〜`:`〜${ts}`;
+}
+const periodHTML=()=>{const t=periodText();const i=t.indexOf('〜');if(i<0)return esc(t);const a=t.slice(0,i),b=t.slice(i+1);return `${a?`<span style="white-space:nowrap">${esc(a)}</span>`:''}〜<wbr>${b?`<span style="white-space:nowrap">${esc(b)}</span>`:''}`};
+const periodBad=()=>{const {from,to}=S.period;return from.mode==='date'&&to.mode==='date'&&from.date&&to.date&&to.date<from.date};
+function periodNote(){const t=periodText();return periodBad()?'<span class="warn">「いつまで」が「いつから」より前の日付になっています。</span>':t?`表示：<b>${esc(t)}</b>`:'<span class="mut">入力しなければ表示されません。</span>'}
+function periodFields(){
+  const row=(key,label)=>{const x=S.period[key];return `<div class="perrow"><span class="perlab">${label}</span><div class="seg sm"><button class="${x.mode==='date'?'on':''}" data-act="perMode" data-k="${key}" data-v="date">日付</button><button class="${x.mode==='text'?'on':''}" data-act="perMode" data-k="${key}" data-v="text">文字</button></div>${x.mode==='date'?`<input type="date" id="per_${key}_date" value="${esc(x.date)}" aria-label="${label}の日付">`:`<input type="text" id="per_${key}_text" value="${esc(x.text)}" maxlength="24" placeholder="${key==='from'?'例：中間試験':'例：期末試験'}" aria-label="${label}（文字）">`}</div>`};
+  const has=pVal(S.period.from)||pVal(S.period.to);
+  return `<div class="perbox"><div class="perhead"><b>座席表の期間</b><span class="mut">任意</span></div>${row('from','いつから')}${row('to','いつまで')}<p class="pernote" id="perOut">${periodNote()}</p><p class="mut" style="margin:0">始まりだけでもかまいません。座席表の右上（先生用プレビュー・発表画面・印刷）に表示されます。</p><button class="x" data-act="clearPeriod" style="margin-top:4px" ${has?'':'disabled'}>期間を消す</button></div>`;
+}
+
+/* ========== 共通UI ========== */
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
+function ask(title,body,ok='OK',danger=false){
+  return new Promise(res=>{const m=$('#modal');
+    m.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><p>${esc(body)}</p><div class="btns" style="justify-content:flex-end"><button class="btn ghost" id="mNo">キャンセル</button><button class="btn ${danger?'warnb':''}" id="mOk">${esc(ok)}</button></div></div>`;
+    m.hidden=false;const done=v=>{m.hidden=true;m.innerHTML='';res(v)};
+    $('#mNo').onclick=()=>done(false);$('#mOk').onclick=()=>done(true);$('#mOk').focus();});
+}
+function classNameLen(){const a=S.students.map(x=>nameLen(x.name)).sort((x,y)=>x-y);if(!a.length)return 4.4;return Math.max(4.4,a[Math.min(a.length-1,Math.floor(a.length*0.9))])}
+function applyColors(){document.documentElement.style.setProperty('--nlc',classNameLen().toFixed(2));document.documentElement.style.setProperty('--mc',S.display.male);document.documentElement.style.setProperty('--fc',S.display.female)}
+
+function dispControls(dark=false){
+  const D=S.display;
+  return `<div class="dispc ${dark?'dark':''}"><label class="check"><input type="checkbox" data-disp="colorOn" ${D.colorOn?'checked':''}>男女で色分けする</label>
+  <div class="colorrow" style="margin:0 0 6px 32px;${D.colorOn?'':'opacity:.45'}"><label>男子 <input type="color" data-dispcolor="male" value="${esc(D.male)}"></label><label>女子 <input type="color" data-dispcolor="female" value="${esc(D.female)}"></label><button class="x" data-act="resetColors">初期の色に戻す</button></div>
+  <div class="colorrow" style="margin:0 0 8px 32px;${D.colorOn?'':'opacity:.45'}"><span class="mut" style="font-size:14px">色をつける場所</span><div class="seg sm"><button class="${D.colorStyle!=='num'?'on':''}" data-act="colorStyle" data-v="card" ${D.colorOn?'':'disabled'}>カード全体</button><button class="${D.colorStyle==='num'?'on':''}" data-act="colorStyle" data-v="num" ${D.colorOn?'':'disabled'}>番号の四角だけ</button></div></div>
+  <div class="dsub"><b>名前の下に表示する内容</b><span class="mut">（複数選べます）</span></div>
+  <div class="dgrid">
+  <label class="check"><input type="checkbox" data-disp="showSex" ${D.showSex?'checked':''}>男女</label>
+  <label class="check"><input type="checkbox" data-disp="showSubject" ${D.showSubject?'checked':''}>選択科目</label>
+  <label class="check"><input type="checkbox" data-disp="showClub" ${D.showClub?'checked':''}>部活動</label>
+  <label class="check"><input type="checkbox" data-disp="showCom" ${D.showCom?'checked':''}>委員会・係</label>
+  <label class="check"><input type="checkbox" data-disp="showFree" ${D.showFree?'checked':''}>${esc(S.freeLabel)}</label>
+  </div><p class="mut" style="margin:2px 0 0;font-size:13px">表示をオフにしても、登録した値は消えません。${esc(S.freeLabel)}の項目名は「①教室・名簿」の名簿欄で変えられます。</p></div>`;
+}
+function subItems(s){const D=S.display,a=[];if(D.showSubject&&s.subject)a.push(s.subject);if(D.showClub&&s.club)a.push(s.club);if(D.showCom&&s.committee)a.push(s.committee);if(D.showFree&&s.free)a.push(s.free);return a}
+function subLine(s){const D=S.display,parts=[],it=subItems(s);if(D.showSex&&s.sex)parts.push(`<span class="sx">${esc(s.sex)}</span>`);if(it.length)parts.push(`<span class="sjt">${esc(it.join('・'))}</span>`);return parts.join('')}
+function deskHTML(s,{tag='div',extra='',attrs='',badge=''}={}){
+  if(!s)return `<${tag} class="desk empty ${extra}" ${attrs}><span>空席</span>${badge}</${tag}>`;
+  const D=S.display,sx=s.sex==='男'?'m':s.sex==='女'?'f':'',sub=subLine(s);
+  return `<${tag} class="desk ${D.colorOn&&sx?(D.colorStyle==='num'?'q'+sx:sx):''} ${sub?'hasSub':''} ${extra}" ${attrs} style="--nl:${nameLen(s.name).toFixed(1)};--kl:${(nameLen(s.kana)*0.9).toFixed(1)}"><div class="l1"><span class="no">${esc(s.no)}</span><span class="kana">${esc(s.kana)}</span></div><div class="l2"><span class="nm">${esc(s.name)}</span></div>${sub?`<div class="sj">${sub}</div>`:''}${badge}</${tag}>`;
+}
+function roomHTML(cellFn,L=S,cls='',withPeriod=false){
+  let h='';for(let r=0;r<L.rows;r++)for(let c=0;c<L.cols;c++)h+=cellFn(K(r,c),!L.disabled.includes(K(r,c)));
+  const pt=withPeriod?periodText():'';
+  return `<div class="room ${cls}">${pt?`<div class="rhead"><span class="rperiod">${periodHTML()}</span></div>`:''}<div class="podium">教卓</div><div class="grid" style="--cols:${L.cols}">${h}</div></div>`;
+}
+const stuOptions=(sel,ph='生徒を選ぶ')=>`<option value="">${ph}</option>`+sorted().map(s=>`<option value="${s.no}" ${String(sel)===String(s.no)?'selected':''}>${s.no}番 ${esc(s.name)}</option>`).join('');
+
+/* ========== 席の決め方 ========== */
+function seatOrder(L=S,o=S.numOrder){
+  const out=[],cols=[...Array(L.cols).keys()];if(o.start==='right')cols.reverse();
+  if(o.dir==='row'){for(let r=0;r<L.rows;r++)for(const c of cols){const k=K(r,c);if(!L.disabled.includes(k))out.push(k)}}
+  else{for(const c of cols)for(let r=0;r<L.rows;r++){const k=K(r,c);if(!L.disabled.includes(k))out.push(k)}}
+  return out;
+}
+function numberAssign(){const order=seatOrder(),a={};sorted().forEach((s,i)=>{if(order[i])a[order[i]]=s.no});return a}
+function randomAssign(){const seats=shuffle(enabledSeats()),a={};shuffle(S.students.map(s=>s.no)).forEach((no,i)=>{if(seats[i])a[seats[i]]=no});return a}
+const inZone=(k,z,L=S)=>{const [r]=P(k);return z.type==='front'?r<z.n:r>=L.rows-z.n};
+const zoneText=z=>z.type==='front'?`前から${z.n}段以内`:`後ろから${z.n}段以内`;
+
+function validateConds(){
+  const E=[],C=S.conds,have=new Set(S.students.map(s=>s.no));
+  const seats=enabledSeats();
+  if(S.students.length>seats.length)E.push({msg:`使える机が${seats.length}席に対して、生徒が${S.students.length}人います（${S.students.length-seats.length}席不足）。教室の設定で机を戻すか、段数・列数を増やしてください。`,ref:'room'});
+  const seatUse=new Map(),stuFix=new Map();
+  C.fixed.forEach((f,i)=>{
+    if(!have.has(f.no))E.push({msg:`席の指定：出席番号${f.no}の生徒が名簿にいません（${seatName(f.k)}）。`,ref:'fixed'+i});
+    const [r,c]=P(f.k);
+    if(r>=S.rows||c>=S.cols)E.push({msg:`席の指定：${lab(f.no)}の席（${seatName(f.k)}）が教室の範囲外です。`,ref:'fixed'+i});
+    else if(S.disabled.includes(f.k))E.push({msg:`席の指定：${lab(f.no)}の席（${seatName(f.k)}）は取り外した机です。`,ref:'fixed'+i});
+    if(seatUse.has(f.k))E.push({msg:`同じ席への二重指定：${lab(seatUse.get(f.k))}と${lab(f.no)}が、どちらも${seatName(f.k)}に指定されています。`,ref:'fixed'+i});else seatUse.set(f.k,f.no);
+    if(stuFix.has(f.no))E.push({msg:`席の指定：${lab(f.no)}が２つの席に指定されています。`,ref:'fixed'+i});else stuFix.set(f.no,f.k);
+  });
+  C.zone.forEach((z,i)=>{
+    if(!have.has(z.no))E.push({msg:`前方・後方の指定：出席番号${z.no}の生徒が名簿にいません。`,ref:'zone'+i});
+    if(z.n<1||z.n>S.rows)E.push({msg:`前方・後方の指定：${lab(z.no)}の「${zoneText(z)}」は段数（${S.rows}段）の範囲外です。`,ref:'zone'+i});
+    const fk=stuFix.get(z.no);if(fk&&isEnabled(fk)&&!inZone(fk,z))E.push({msg:`${lab(z.no)}は${seatName(fk)}に固定されていますが、「${zoneText(z)}」の範囲外です。`,ref:'zone'+i});
+    if(!enabledSeats().some(k=>inZone(k,z)))E.push({msg:`${lab(z.no)}の「${zoneText(z)}」の範囲に使える机がありません。`,ref:'zone'+i});
+  });
+  C.apart.forEach((a,i)=>{
+    [a.a,a.b].forEach(no=>{if(!have.has(no))E.push({msg:`離す指定：出席番号${no}の生徒が名簿にいません。`,ref:'apart'+i})});
+    if(a.a===a.b)E.push({msg:`離す指定：同じ生徒が２回選ばれています。`,ref:'apart'+i});
+    const ka=stuFix.get(a.a),kb=stuFix.get(a.b);
+    if(ka&&kb&&adjacent(ka,kb,a.mode))E.push({msg:`${lab(a.a)}と${lab(a.b)}は離す指定ですが、固定した席どうしが隣り合っています。`,ref:'apart'+i});
+  });
+  // 範囲の容量
+  if(!E.length){
+    const doms=domains();
+    for(const type of ['front','back'])for(let n=1;n<=S.rows;n++){
+      const area=enabledSeats().filter(k=>inZone(k,{type,n}));
+      const who=[...doms].filter(([,d])=>d.every(k=>inZone(k,{type,n}))).map(([no])=>no);
+      if(who.length>area.length){E.push({msg:`「${type==='front'?'前から':'後ろから'}${n}段以内」に入る必要がある生徒が${who.length}人（${who.map(lab).join('、')}）いますが、その範囲の机は${area.length}席です。`,ref:'zone'});return E}
+    }
+  }
+  return E;
+}
+function domains(){
+  const C=S.conds,seats=enabledSeats(),fixed=new Map(C.fixed.map(f=>[f.no,f.k])),m=new Map();
+  const nos=new Set([...C.fixed.map(f=>f.no),...C.zone.map(z=>z.no),...C.apart.flatMap(a=>[a.a,a.b])]);
+  for(const no of nos){let d=fixed.has(no)?[fixed.get(no)]:seats.slice();C.zone.filter(z=>z.no===no).forEach(z=>{d=d.filter(k=>inZone(k,z))});m.set(no,d)}
+  return m;
+}
+function sameSexPairs(a){let n=0;for(const k in a){const s=stu(a[k]);if(!s||!/^[男女]$/.test(s.sex))continue;const [r,c]=P(k);for(const nk of [K(r,c+1)]){const t=a[nk]!=null?stu(a[nk]):null;if(t&&t.sex===s.sex)n++}}return n}
+function solveCond(limit=1500){
+  const E=validateConds();if(E.length)return {ok:false,proven:true,msgs:E.map(e=>e.msg)};
+  const C=S.conds,dom=domains(),apartOf=new Map();
+  C.apart.forEach(a=>{for(const [x,y] of [[a.a,a.b],[a.b,a.a]]){if(!apartOf.has(x))apartOf.set(x,[]);apartOf.get(x).push({o:y,mode:a.mode})}});
+  for(const [no,d] of dom)if(!d.length)return {ok:false,proven:true,msgs:[`${lab(no)}を置ける机がありません。`]};
+  const order=[...dom.keys()].sort((a,b)=>dom.get(a).length-dom.get(b).length||(apartOf.get(b)||[]).length-(apartOf.get(a)||[]).length);
+  const pos=new Map(),used=new Set(),t0=performance.now();let nodes=0,timedOut=false;
+  const okAt=(no,k)=>(apartOf.get(no)||[]).every(({o,mode})=>{const ok2=pos.get(o);return ok2==null||!adjacent(k,ok2,mode)});
+  const bt=i=>{
+    if(i===order.length)return true;
+    if((++nodes&127)===0&&performance.now()-t0>limit){timedOut=true;return false}
+    const no=order[i];
+    for(const k of shuffle(dom.get(no).slice())){
+      if(used.has(k)||!okAt(no,k))continue;
+      pos.set(no,k);used.add(k);if(bt(i+1))return true;if(timedOut)return false;pos.delete(no);used.delete(k);
+    }
+    return false;
+  };
+  if(!bt(0))return timedOut?{ok:false,proven:false,msgs:['条件の組み合わせが多く、制限時間内に配置を探しきれませんでした。']}:{ok:false,proven:true,msgs:['必ず守る条件（席の指定・前方/後方・２人を離す）をすべて同時に満たす配置が存在しないことを確認しました。離す組み合わせや範囲の指定を見直してください。']};
+  const a={};for(const [no,k] of pos)a[k]=no;
+  const free=shuffle(enabledSeats().filter(k=>!used.has(k)));
+  shuffle(S.students.map(s=>s.no).filter(no=>!pos.has(no))).forEach((no,i)=>{a[free[i]]=no});
+  if(C.mixSex)optimizeSex(a,apartOf);
+  return {ok:true,assign:a};
+}
+function optimizeSex(a,apartOf){
+  const fixedNos=new Set(S.conds.fixed.map(f=>f.no)),keys=enabledSeats(),inv=new Map();for(const k in a)inv.set(a[k],k);
+  const zonesOf=no=>S.conds.zone.filter(z=>z.no===no);
+  const valid=no=>{if(no==null)return true;const k=inv.get(no);return zonesOf(no).every(z=>inZone(k,z))&&(apartOf.get(no)||[]).every(({o,mode})=>!adjacent(k,inv.get(o),mode))};
+  const same=(x,y)=>{const s=a[x]!=null&&stu(a[x]),t=a[y]!=null&&stu(a[y]);return !!(s&&t&&/^[男女]$/.test(s.sex)&&s.sex===t.sex)};
+  const touch=(x,y)=>{const seen=new Set();let n=0;for(const p of [x,y])for(const q of nbrs(p,'row')){const id=p<q?p+'|'+q:q+'|'+p;if(seen.has(id))continue;seen.add(id);if(same(p,q))n++}return n};
+  const t0=performance.now();let it=0;
+  while(performance.now()-t0<260&&it<40000){it++;
+    const x=keys[rnd(keys.length)],y=keys[rnd(keys.length)];if(x===y)continue;
+    const nx=a[x],ny=a[y];if(nx==null&&ny==null)continue;if(fixedNos.has(nx)||fixedNos.has(ny))continue;
+    const before=touch(x,y);
+    const sw=()=>{const vx=a[x],vy=a[y];if(vy==null)delete a[x];else a[x]=vy;if(vx==null)delete a[y];else a[y]=vx;if(a[x]!=null)inv.set(a[x],x);if(a[y]!=null)inv.set(a[y],y)};
+    sw();
+    if(!valid(a[x])||!valid(a[y])||touch(x,y)>before)sw();
+  }
+}
+function integrity(a,L=S){
+  const P2=[],count=new Map();
+  for(const k in a){const no=a[k];if(!isEnabled(k,L))P2.push({k,msg:`${seatName(k)}：取り外した机（または教室の範囲外）に${lab(no)}がいます。`});count.set(no,(count.get(no)||0)+1);if(!stu(no))P2.push({k,msg:`${seatName(k)}：名簿にない出席番号${no}が配置されています。`})}
+  for(const [no,n] of count)if(n>1)P2.push({k:null,msg:`${lab(no)}が${n}か所に配置されています。`});
+  for(const s of S.students)if(!count.has(s.no))P2.push({k:null,msg:`${lab(s.no)}がどの席にも配置されていません。`});
+  return P2;
+}
+function checkHard(a){
+  const out=[],inv=new Map();for(const k in a)inv.set(a[k],k);
+  for(const f of S.conds.fixed){const k=inv.get(f.no);if(k!==f.k)out.push({k:k||f.k,msg:`${lab(f.no)}は${seatName(f.k)}に固定されています（現在：${k?seatName(k):'未配置'}）。`})}
+  for(const z of S.conds.zone){const k=inv.get(z.no);if(k&&!inZone(k,z))out.push({k,msg:`${lab(z.no)}は「${zoneText(z)}」に置く指定です（現在：${seatName(k)}）。`})}
+  for(const p of S.conds.apart){const ka=inv.get(p.a),kb=inv.get(p.b);if(ka&&kb&&adjacent(ka,kb,p.mode))out.push({k:ka,k2:kb,msg:`${lab(p.a)}と${lab(p.b)}は${p.mode==='row'?'横並び':'前後左右の隣'}を避ける指定ですが、隣り合っています（${seatName(ka)}／${seatName(kb)}）。`})}
+  return out;
+}
+function sameA(x,y){const a=Object.keys(x),b=Object.keys(y);return a.length===b.length&&a.every(k=>x[k]===y[k])}
+function generate(again=false){
+  ui.genErr=null;ui.sel=null;ui.confirmErr=null;
+  if(!S.students.length){ui.genErr={proven:true,msgs:['名簿に生徒が登録されていません。']};ui.step=3;render();return}
+  if(S.method!=='cond'&&S.students.length>enabledSeats().length){ui.genErr={proven:true,msgs:[`使える机が${enabledSeats().length}席に対して、生徒が${S.students.length}人います。`]};ui.step=3;render();return}
+  let res;
+  for(let t=0;t<6;t++){
+    res=S.method==='number'?{ok:true,assign:numberAssign()}:S.method==='random'?{ok:true,assign:randomAssign()}:solveCond();
+    if(!res.ok||!again||!S.draft||!sameA(res.assign,S.draft.assign)||S.method==='number')break;
+  }
+  if(res.ok){
+    const prevSame=again&&S.draft&&sameA(res.assign,S.draft.assign);
+    S.draft={assign:res.assign,method:S.method,sig:sig()};save();
+    if(prevSame&&S.method!=='number')toast('条件により、これ以外の配置は見つかりませんでした');
+  }else ui.genErr=res;
+  ui.step=3;render();
+}
+
+/* ========== 席替えクイズのヒント ========== */
+const comText=v=>/(委員|係)/.test(v)?`${v}です`:`委員会・係は${v}です`;
+function hintPool(no){
+  const s=stu(no),A=S.hint,out=[];if(!s)return out;
+  if(A.parity)out.push({id:'parity',text:`出席番号は${s.no%2?'奇数':'偶数'}です`,test:x=>x.no%2===s.no%2});
+  if(A.range){
+    const maxNo=Math.max(...S.students.map(x=>x.no));
+    if(maxNo>20){const lo=Math.floor((s.no-1)/20)*20+1,hi=lo+19;out.push({id:'range20',text:`出席番号は${lo}〜${hi}番です`,test:x=>x.no>=lo&&x.no<=hi})}
+    const lo=Math.max(1,Math.floor(s.no/10)*10),hi=Math.floor(s.no/10)*10+9;out.push({id:'range10',text:`出席番号は${lo}〜${hi}番です`,test:x=>x.no>=lo&&x.no<=hi});
+  }
+  if(A.subject&&s.subject)out.push({id:'subject',text:`選択科目は${s.subject}です`,test:x=>x.subject===s.subject});
+  if(A.club&&s.club)out.push({id:'club',text:`部活動は${s.club}です`,test:x=>x.club===s.club});
+  if(A.committee&&s.committee)out.push({id:'committee',text:comText(s.committee),test:x=>x.committee===s.committee});
+  if(A.free&&s.free)out.push({id:'free',text:`${S.freeLabel||'自由項目'}は${s.free}です`,test:x=>x.free===s.free});
+  return out;
+}
+function nextHint(no,usedIds,pool){
+  const unrevealed=S.students.filter(x=>!PR.revealedNos().has(x.no));
+  const used=pool.filter(h=>usedIds.includes(h.id));
+  const rest=pool.filter(h=>!usedIds.includes(h.id));if(!rest.length)return null;
+  const scored=shuffle(rest).map(h=>({h,n:unrevealed.filter(x=>used.every(u=>u.test(x))&&h.test(x)).length}));
+  scored.sort((a,b)=>b.n-a.n);return scored[0];
+}
+
+/* ========== 画面：手順バー ========== */
+function renderSteps(){
+  const live=S.present.flow==='live';const st=[[1,'教室・名簿'],[2,'席の決め方・条件'],[3,live?'プレビュー（今回は使わない）':'先生用プレビュー'],[4,live?'決定＝発表':'発表'],[5,'印刷']];
+  $('#steps').innerHTML=st.map(([n,t])=>`<button class="${ui.step===n?'on':''}" data-act="go" data-v="${n}"><b>${n}</b>${t}</button>`).join('');
+  $('#clsLabel').textContent=`${S.className||'クラス名未設定'}　生徒 ${S.students.length}人／机 ${enabledSeats().length}席`;
+}
+function redrawAll(){render();if(PR){applyColors();renderPres()}}
+function render(){applyColors();renderSteps();const v=$('#view');v.innerHTML=[viewSetup,viewMethod,viewPreview,viewFinal,viewPrint][ui.step-1]();if(ui.step===5&&S.confirmed&&S.confirmed.sig===sig())drawPrintPreview()}
+
+/* ---------- 1. 教室・名簿 ---------- */
+function viewSetup(){
+  const seats=enabledSeats().length,n=S.students.length,D=S.display;
+  const room=roomHTML((k,on)=>on?`<button class="seat on" data-act="toggleSeat" data-k="${k}" aria-pressed="true" aria-label="${seatName(k)}：使う机（タップで使わない）" title="タップで「使わない」に切り替え"></button>`:`<button class="seat off" data-act="toggleSeat" data-k="${k}" aria-pressed="false" aria-label="${seatName(k)}：使わない机（タップで使う）" title="タップで「使う」に切り替え"></button>`);
+  const sm=sorted();const sampleM=sm.find(s=>s.sex==='男')||{no:1,kana:'あおやま たろう',sex:'男',name:'青山 太郎',subject:'音楽Ⅰ'};const sampleF=sm.find(s=>s.sex==='女')||{no:2,kana:'いとう はなこ',sex:'女',name:'伊藤 花子',subject:'美術Ⅰ'};
+  const pend=ui.pending;
+  return `
+  <section class="sec">
+    <div class="sechead"><div><h2>教室の設定</h2><p class="lead">外した位置は空いたまま残り、ほかの机は詰めません。</p></div></div>
+    <div class="two">
+      <div class="panel">
+        <label class="fld"><span>クラス名</span><input id="i_class" value="${esc(S.className)}" maxlength="30"></label>
+        ${periodFields()}
+        <div class="row2"><label class="fld"><span class="nw">縦（前後の段数）</span><input type="number" id="i_rows" min="1" max="12" value="${S.rows}"></label><label class="fld"><span class="nw">横（左右の列数）</span><input type="number" id="i_cols" min="1" max="12" value="${S.cols}"></label></div>
+        <div class="counts"><div><b>${seats}</b><span>使える机</span></div><div><b>${n}</b><span>登録済みの生徒</span></div></div>
+        ${n>seats?`<p class="warn">机が${n-seats}席足りません。</p>`:n&&seats>n?`<p class="mut">空席が${seats-n}席できます。</p>`:''}
+        <button class="btn ghost" data-act="resetDisabled" ${S.disabled.length?'':'disabled'}>外した机をすべて戻す</button>
+      </div>
+      <div class="panel"><div class="tapnote"><span class="tapicon" aria-hidden="true">👆</span><b>机をタップして使う机を設定しましょう</b></div><div class="legend"><span><i class="sw on"></i>使う机</span><span><i class="sw off"></i>使わない机</span></div>${room}<p class="mut" style="text-align:center;margin:10px 0 0">生徒目線（教卓が前）。左右は生徒から見た向きです。</p></div>
+    </div>
+  </section>
+  <section class="sec">
+    <div class="sechead"><div><h2>机カードの表示</h2><p class="lead">名前の下に出す内容（男女・選択科目・部活動・委員会・係・自由項目）を選べます。部活動などは、表示しない場合も席替えクイズのヒントに使えます。</p></div></div>
+    <div class="two">
+      <div class="panel">
+        ${dispControls()}
+        <p class="mut">表示をオフにしても、登録した値は消えません。座席を決めたあとも、③プレビュー・④発表と印刷・発表画面で変えられます。</p>
+      </div>
+      <div class="panel"><div class="grid" style="--cols:2;max-width:420px;margin:0 auto">${deskHTML(sampleM)}${deskHTML(sampleF)}</div><p class="mut" style="text-align:center;margin:8px 0 0">机カードの見本</p></div>
+    </div>
+  </section>
+  <section class="sec">
+    <div class="sechead"><div><h2>名簿</h2><p class="lead">出席番号｜ふりがな｜男女｜漢字氏名｜選択科目｜部活動｜委員会・係｜${esc(S.freeLabel)}（*印以外は空欄可）</p></div>
+      <div class="btns"><button class="btn ghost" data-act="sample">サンプルで試す</button><button class="btn ghost" data-act="template">Excelテンプレートをダウンロード</button><label class="btn ghost" for="f_xlsx">Excel名簿を読み込む</label><input type="file" id="f_xlsx" accept=".xlsx" hidden><button class="btn ghost" data-act="togglePaste">${ui.paste?'貼り付け欄を閉じる':'コピーして一括登録'}</button></div></div>
+    ${ui.paste?`<div class="panel"><label class="fld"><span>Excelやスプレッドシートで範囲をコピーして、そのまま貼り付けてください（見出し行はあってもなくても可。５列・７列・８列に対応）。</span><textarea id="pasteBox" rows="6" placeholder="1	あいざわ そうた	男	相沢 颯太	音楽Ⅰ	サッカー部	図書委員会"></textarea></label><button class="btn" data-act="readPaste">読み取って確認する</button></div>`:''}
+    ${pend?importPreview(pend):''}
+    <div class="panel freecfg"><label class="fld" style="margin:0"><span>自由設定枠の項目名（例：出身中学・地域・バス通学 など）</span><input id="i_free" value="${esc(S.freeLabel)}" maxlength="12" placeholder="自由項目"></label><p class="mut" style="margin:6px 0 0">先生用の名簿と席替えクイズのヒントで使えます。「机カードの表示」で選ぶと、座席カードや印刷にも出せます。</p></div>
+    <div class="panel" style="margin-top:16px">
+      <h3>${ui.editNo!=null?`${ui.editNo}番を修正`:'１人ずつ登録'}</h3>
+      <form id="stuForm" class="row3" autocomplete="off">
+        <label class="fld"><span>出席番号 *</span><input id="f_no" inputmode="numeric" required></label>
+        <label class="fld"><span>ふりがな *</span><input id="f_kana" required></label>
+        <label class="fld"><span>男女</span><select id="f_sex"><option value="">（なし）</option><option>男</option><option>女</option></select></label>
+        <label class="fld"><span>漢字氏名 *</span><input id="f_name" required></label>
+        <label class="fld"><span>選択科目</span><input id="f_subj"></label>
+        <label class="fld"><span>部活動</span><input id="f_club"></label>
+        <label class="fld"><span>委員会・係</span><input id="f_com"></label>
+        <label class="fld"><span>${esc(S.freeLabel)}</span><input id="f_free"></label>
+        <div class="btns" style="align-self:end;margin-bottom:12px"><button class="btn" type="submit">${ui.editNo!=null?'修正を保存':'登録する'}</button>${ui.editNo!=null?'<button class="btn ghost" type="button" data-act="cancelEdit">取り消す</button>':''}</div>
+      </form>
+      <p class="warn" id="formErr" hidden></p>
+    </div>
+    <div class="scroll" style="margin-top:16px">${S.students.length?`<table><thead><tr><th>番号</th><th>ふりがな</th><th>男女</th><th>漢字氏名</th><th>選択科目</th><th>部活動</th><th>委員会・係</th><th>${esc(S.freeLabel)}</th><th></th></tr></thead><tbody>${sorted().map(s=>`<tr><td class="n">${s.no}</td><td>${esc(s.kana)}</td><td>${esc(s.sex)}</td><td><b>${esc(s.name)}</b></td><td>${esc(s.subject)}</td><td>${esc(s.club)}</td><td>${esc(s.committee)}</td><td>${esc(s.free)}</td><td style="white-space:nowrap"><button class="x" data-act="editStu" data-no="${s.no}">修正</button><button class="x" data-act="delStu" data-no="${s.no}">削除</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut">まだ生徒が登録されていません。「サンプルで試す」で40人の架空の名簿をすぐに試せます。</p>'}</div>
+    <div class="stick btns" style="justify-content:flex-end"><button class="btn big" data-act="go" data-v="2">次へ：席の決め方・条件</button></div>
+  </section>`;
+}
+function seatCountNote(n){
+  const seats=enabledSeats().length;if(!n||n===seats)return n?`<div class="okbox" style="padding:8px 14px"><b class="okc">人数と使える机の数が一致しています</b>（${n}人／${seats}席）</div>`:'';
+  if(n>seats)return `<div class="err-box"><h3>使える机が足りません</h3><p style="margin:0">名簿は${n}人ですが、使える机は${seats}席です（${n-seats}席不足）。このまま登録できますが、席を決める前に「教室の設定」で段数・列数を増やすか、外した机を戻してください。</p></div>`;
+  return `<div class="cautionbox"><b>注意：人数と使える机の数が合っていません</b><p style="margin:4px 0 0">名簿は${n}人、使える机は${seats}席です。${seats-n}席が空席になります。空席にしたくない場合は「教室の設定」で使わない机を設定してください。</p></div>`;
+}
+function importPreview(p){
+  return `<div class="panel" style="margin-top:16px;border:2px solid var(--board)"><h3>取り込みの確認（${esc(p.src)}）</h3>
+  <p><b style="font-size:22px">${p.students.length}人</b> を読み取りました${p.note?`<span class="mut">（${esc(p.note)}）</span>`:''}。</p>
+  ${seatCountNote(p.students.length)}
+  ${p.errors.length?`<div class="err-box"><h3>修正が必要な行があります（${p.errors.length}件）</h3><ul>${p.errors.map(e=>`<li>${esc(e)}</li>`).join('')}</ul><p class="mut" style="margin:6px 0 0">元のファイルを直してから、もう一度読み込んでください。</p></div>`:''}
+  <div class="scroll" style="max-height:320px;overflow:auto"><table><thead><tr><th>番号</th><th>ふりがな</th><th>男女</th><th>漢字氏名</th><th>選択科目</th><th>部活動</th><th>委員会・係</th><th>${esc(p.freeHead||S.freeLabel)}</th></tr></thead><tbody>${p.students.slice().sort((a,b)=>a.no-b.no).map(s=>`<tr><td class="n">${s.no}</td><td>${esc(s.kana)}</td><td>${esc(s.sex)}</td><td>${esc(s.name)}</td><td>${esc(s.subject)}</td><td>${esc(s.club)}</td><td>${esc(s.committee)}</td><td>${esc(s.free)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="btns" style="margin-top:12px"><button class="btn" data-act="applyImport" ${p.errors.length||!p.students.length?'disabled':''}>${S.students.length?'この名簿に置き換える':'この名簿を登録する'}</button><button class="btn ghost" data-act="cancelImport">取り消す</button></div></div>`;
+}
+
+/* ---------- 2. 席の決め方・条件 ---------- */
+const flowCards=()=>{const live=S.present.flow==='live';return `<div class="cards2"><button class="mcard ${!live?'on':''}" data-act="setFlow" data-v="checked"><b>ここで決めて、調整してから発表</b><span>配置を作り、先生用プレビューで入れ替えなどの調整をして確定したあと、発表します。</span></button><button class="mcard ${live?'on':''}" data-act="setFlow" data-v="live"><b>みんなの前で決める（確定＝発表）</b><span>ここでは配置を作りません。発表画面でボタンを押す（机をタップする）たびに、その席に座る人がその場で決まります。全員が決まった時点で確定します。</span></button></div>`};
+function viewMethod(){
+  const C=S.conds,E=validateConds(),bad=new Set(E.map(e=>e.ref));
+  const m=S.method;
+  const mtx=[['席の指定',`${C.fixed.length}件`,[1,0,0]],['前方・後方の指定',`${C.zone.length}件`,[1,0,0]],['特定の２人を離す',`${C.apart.length}件`,[1,0,0]],['男女を左右でずらす',C.mixSex?'オン':'オフ',[C.mixSex?1:0,0,0]]];
+  const order=seatOrder(),st=sorted(),idx=new Map(order.map((k,i)=>[k,i]));
+  const firstK=order[0],first=st[0];
+  const numPanel=m==='number'?`<div class="panel" style="margin-top:16px"><h3>出席番号順の並べ方</h3>
+    <div class="btns" style="margin-bottom:10px"><div class="seg"><button class="${S.numOrder.dir==='row'?'on':''}" data-act="numDir" data-v="row">横につめる</button><button class="${S.numOrder.dir==='col'?'on':''}" data-act="numDir" data-v="col">縦につめる</button></div>
+    <div class="seg"><button class="${S.numOrder.start==='left'?'on':''}" data-act="numStart" data-v="left">${S.numOrder.dir==='row'?'左から右へ':'左端の列から'}</button><button class="${S.numOrder.start==='right'?'on':''}" data-act="numStart" data-v="right">${S.numOrder.dir==='row'?'右から左へ':'右端の列から'}</button></div></div>
+    <p>${first&&firstK?`いちばん小さい出席番号の <b>${esc(first.no)}番 ${esc(first.name)}</b> は <b>${seatName(firstK)}</b> に座ります。`:'名簿を登録すると、座る位置を確認できます。'}${st.length>order.length?`<span class="warn">（机が${st.length-order.length}席足りません）</span>`:''}</p>
+    <div style="max-width:560px">${roomHTML((k,on)=>{if(!on)return '<div class="gapcell"></div>';const i=idx.get(k);const s=st[i];return `<div class="desk ${i===0?'sel':''}" style="align-items:center"><span class="ord">${s?s.no:'空'}</span></div>`})}</div>
+    <p class="mut">数字は座る生徒の出席番号です。左右は生徒目線。取り外した机は飛ばし、余った机は空席になります。</p></div>`:'';
+  const fixedMap=new Map();C.fixed.forEach(f=>{fixedMap.set(f.k,[...(fixedMap.get(f.k)||[]),f.no])});
+  const condGrid=roomHTML((k,on)=>{if(!on)return '<div class="gapcell"></div>';const f=fixedMap.get(k);const dup=f&&f.length>1;return `<button class="desk ${f?'':'empty'} ${dup?'bad':''}" data-act="fixSeat" data-k="${k}" style="align-items:center;justify-content:center">${f?`<span class="ord" style="font-size:clamp(9px,16cqw,18px)">${f.map(no=>no+'番').join('・')}</span>`:'<span style="font-size:clamp(8px,12cqw,13px)">選ぶ</span>'}</button>`});
+  const rowsOpt=[...Array(S.rows).keys()].map(i=>`<option value="${i+1}">${i+1}段以内</option>`).join('');
+  return `
+  <section class="sec"><div class="sechead"><div><h2>席を決めるタイミング</h2><p class="lead">先に決めて調整するか、クラスのみんなの前で決めるかを選べます。</p></div></div>${flowCards()}</section>
+  <section class="sec"><div class="sechead"><div><h2>席の決め方</h2><p class="lead">決め方と発表のしかたは別々に選べます。例：日常は「出席番号順＋すぐに表示」、席替えは「条件付きランダム＋座席ビンゴ」。</p></div></div>
+    <div class="cards3">${Object.entries(METHODS).map(([k,[t,d]])=>`<button class="mcard ${m===k?'on':''}" data-act="setMethod" data-v="${k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
+    <div class="panel" style="margin-top:16px"><h3>方式ごとに適用される条件</h3><div class="scroll"><table class="mtx"><thead><tr><th>条件</th><th>登録</th>${Object.entries(METHODS).map(([k,[t]])=>`<th class="${m===k?'cur':''}">${t}</th>`).join('')}</tr></thead><tbody>${mtx.map(([t,cnt,ap])=>`<tr><td>${t}</td><td>${cnt}</td>${['cond','random','number'].map((k,i)=>`<td class="${m===k?'cur':''}">${ap[i]?'<b class="okc">適用</b>':'<span class="mut">使わない</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="mut" style="margin:8px 0 0">完全ランダムや出席番号順を選んでも、登録した条件は消えずに残ります。</p></div>
+    ${numPanel}
+  </section>
+  <section class="sec" style="${m==='cond'?'':'opacity:.8'}"><div class="sechead"><div><h2>席替えの条件</h2><p class="lead">${m==='cond'?'条件付きランダムで使います。':'今の方式では使いません（保持されます）。条件付きランダムに戻すと再び使えます。'}</p></div></div>
+    ${E.length?`<div class="err-box"><h3>修正が必要な条件があります</h3><ul>${E.map(e=>`<li>${esc(e.msg)}</li>`).join('')}</ul></div>`:''}
+    <div class="two">
+      <div>
+        <div class="panel"><h3>席の指定（必ず守る）</h3>
+          <label class="fld"><span>① 生徒を選ぶ　② 右の座席表で机をタップ</span><select id="c_fix">${stuOptions(ui.fixSel)}</select></label>
+          <ul class="clist">${C.fixed.map((f,i)=>`<li class="${bad.has('fixed'+i)?'bad':''}"><span>${esc(lab(f.no))} → ${seatName(f.k)}</span><button class="x" data-act="delCond" data-t="fixed" data-i="${i}">削除</button></li>`).join('')||'<li class="mut">指定なし</li>'}</ul>
+        </div>
+        <div class="panel"><h3>前方・後方の指定（必ず守る）</h3>
+          <div class="row3"><label class="fld"><span>生徒</span><select id="c_zs">${stuOptions('')}</select></label><label class="fld"><span>範囲</span><select id="c_zt"><option value="front">前から</option><option value="back">後ろから</option></select></label><label class="fld"><span>段数</span><select id="c_zn">${rowsOpt.replace('value="2"','value="2" selected')}</select></label></div>
+          <button class="btn ghost" data-act="addZone">追加する</button>
+          <ul class="clist" style="margin-top:10px">${C.zone.map((z,i)=>`<li class="${bad.has('zone'+i)?'bad':''}"><span>${esc(lab(z.no))}：${zoneText(z)}</span><button class="x" data-act="delCond" data-t="zone" data-i="${i}">削除</button></li>`).join('')||'<li class="mut">指定なし</li>'}</ul>
+        </div>
+        <div class="panel"><h3>特定の２人を離す（必ず守る）</h3>
+          <div class="row3"><label class="fld"><span>生徒１</span><select id="c_a">${stuOptions('')}</select></label><label class="fld"><span>生徒２</span><select id="c_b">${stuOptions('')}</select></label><label class="fld"><span>離し方</span><select id="c_m"><option value="row">横並びを避ける</option><option value="adj">前後左右の隣を避ける</option></select></label></div>
+          <button class="btn ghost" data-act="addApart">追加する</button>
+          <ul class="clist" style="margin-top:10px">${C.apart.map((a,i)=>`<li class="${bad.has('apart'+i)?'bad':''}"><span>${esc(lab(a.a))} と ${esc(lab(a.b))}：${a.mode==='row'?'横並びを避ける':'前後左右の隣を避ける'}</span><button class="x" data-act="delCond" data-t="apart" data-i="${i}">削除</button></li>`).join('')||'<li class="mut">指定なし</li>'}</ul>
+        </div>
+        <div class="panel"><h3>できるだけ満たす条件</h3><label class="check"><input type="checkbox" id="c_mix" ${C.mixSex?'checked':''}>男女を左右でできるだけずらす</label><p class="mut" style="margin:0">左右（横並び）で同じ性別が隣り合う組を減らします。前後は考えません。必ず守る条件が優先です。空席や外した机をはさむ席は隣に数えません。</p></div>
+      </div>
+      <div class="panel" style="position:sticky;top:12px"><h3>席の指定用の座席表</h3>${condGrid}<p class="mut" style="margin:10px 0 0">${ui.fixSel?`${esc(lab(+ui.fixSel))}を置く机をタップしてください。`:'左で生徒を選んでから机をタップします。'}</p></div>
+    </div>
+    <div class="stick btns" style="justify-content:space-between"><button class="btn ghost" data-act="go" data-v="1">戻る</button>${S.present.flow==='live'?`<button class="btn big" data-act="go" data-v="4">発表の準備へ（みんなの前で決める）</button>`:`<button class="btn big" data-act="generate">配置を作る（${METHODS[m][0]}）→ プレビューで調整</button>`}</div>
+  </section>`;
+}
+
+/* ---------- 3. 先生用プレビュー ---------- */
+function viewPreview(){
+  if(S.present.flow==='live')return `<section class="sec"><h2>先生用プレビュー</h2><div class="okbox" style="border-color:var(--line);margin-top:14px"><p style="margin:0">今は「みんなの前で決める（確定＝発表）」を選んでいるため、プレビューでの調整は行いません。席は発表画面で決まります。</p><div class="btns" style="margin-top:12px"><button class="btn" data-act="go" data-v="4">発表の準備へ</button><button class="btn ghost" data-act="flowChecked">先に決めて調整するやり方に切り替える</button></div></div></section>`;
+  const d=S.draft,err=ui.genErr;
+  const errBox=err?`<div class="err-box"><h3>${err.proven?'条件をすべて満たす配置はありません':'時間内に案が見つかりませんでした'}</h3><ul>${err.msgs.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>${err.proven?'':'<p class="mut" style="margin:6px 0 0">配置が存在しないと決まったわけではありません。もう一度「配置を作る」を押すか、条件をゆるめてください。</p>'}<div class="btns" style="margin-top:10px"><button class="btn ghost" data-act="go" data-v="2">条件を見直す</button>${err.proven?'':'<button class="btn" data-act="generate">もう一度探す</button>'}</div></div>`:'';
+  if(!d)return `<section class="sec"><h2>先生用プレビュー</h2>${errBox}<p class="mut">まだ配置がありません。</p><button class="btn big" data-act="go" data-v="2">席の決め方へ</button></section>`;
+  const stale=d.sig!==sig();
+  const hard=d.method==='cond'?checkHard(d.assign):[],integ=integrity(d.assign),badK=new Set([...hard.flatMap(h=>[h.k,h.k2]),...integ.map(p=>p.k)].filter(Boolean));
+  const room=roomHTML((k,on)=>{if(!on)return '<div class="gapcell"></div>';const s=d.assign[k]!=null?stu(d.assign[k]):null;const ex=(ui.sel===k?'sel ':'')+(badK.has(k)?'bad':'');return deskHTML(s,{tag:'button',extra:ex,attrs:`data-act="swap" data-k="${k}" aria-label="${seatName(k)}"`})},S,'',true);
+  const ssp=sameSexPairs(d.assign);
+  return `<section class="sec">
+    <div class="sechead"><div><h2>先生用プレビュー</h2><p class="lead">机を２つ続けてタップすると入れ替わります（空席への移動もできます）。この画面は生徒には見せない前提です。</p></div>
+    <div class="flow"><span class="on">${METHODS[d.method][0]}</span>${d.method==='cond'&&S.conds.mixSex?`<span>左右で同じ性別が隣り合う組：${ssp}</span>`:''}<span>生徒 ${Object.keys(d.assign).length}人</span></div></div>
+    ${errBox}
+    ${stale?`<div class="err-box"><h3>名簿か教室が変わりました</h3><p style="margin:0">この配置は変更前のものです。「別の案を作る」で作り直してください。</p></div>`:''}
+    ${hard.length||integ.length?`<div class="err-box"><h3>確定する前に直す必要があります</h3><ul>${[...integ,...hard].map(h=>`<li>${esc(h.msg)}</li>`).join('')}</ul></div>`:''}
+    ${ui.confirmErr?`<div class="err-box"><h3>確定できませんでした</h3><ul>${ui.confirmErr.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`:''}
+    <details class="dispdet" ${ui.dispDet?'open':''}><summary>表示の設定（男女・色分け・選択科目）</summary>${dispControls()}</details>
+    <div style="max-width:900px;margin:0 auto">${room}</div>
+    <div class="stick btns" style="justify-content:space-between"><button class="btn ghost" data-act="go" data-v="2">条件にもどる</button><div class="btns"><button class="btn ghost big" data-act="again">別の案を作る</button><button class="btn big" data-act="confirm" ${stale?'disabled':''}>この配置で確定する</button></div></div>
+  </section>`;
+}
+
+/* ---------- 4. 確定・発表・印刷 ---------- */
+function livePrecheck(){
+  const out=[];if(!S.students.length)return ['名簿に生徒が登録されていません。'];
+  if(S.method==='cond')return validateConds().map(e=>e.msg);
+  const n=enabledSeats().length;if(S.students.length>n)out.push(`使える机が${n}席に対して、生徒が${S.students.length}人います。`);
+  return out;
+}
+function fxPanel(){
+  const F=S.present.fx,m=S.present.mode;
+  const seg=(key,opts)=>`<div class="seg">${opts.map(([v,t,dis])=>`<button class="${F[key]===v?'on':''}" data-act="setFx" data-k="${key}" data-v="${v}" ${dis?'disabled':''}>${t}</button>`).join('')}</div>`;
+  let h='';
+  if(m==='all'){const pc=paradeCheck();h=`<h3>一斉発表の演出</h3>${seg('all',[['countdown','カウントダウン'],['parade','引っ越しパレード',!pc.ok]])}<p class="mut" style="margin:6px 0 0">${F.all==='parade'&&pc.ok?'前回の座席表から始まり、名前カードが新しい机へ引っ越します。終わったあと「さらに引っ越す」を押すと、その時点の席から新しい席へもう一度引っ越します（押すたびに新しい座席表が確定します）。':'3、2、1のあと全員を表示します。'}</p>${pc.ok?'':`<p class="warn" style="font-weight:500">引っ越しパレードは使えません：${esc(pc.why)}${F.all==='parade'?'（今回はカウントダウンで発表します）':''}</p>`}`}
+  if(m==='roulette')h=`<h3>座席ルーレットの演出</h3>${seg('roulette',[['light','ライト'],['spot','教室スポットライト']])}`;
+  if(m==='treasure')h=`<h3>教室の宝箱の演出</h3>${seg('treasure',[['chest','宝箱'],['capsule','福引きカプセル']])}`;
+  if(m==='seatquiz')h=`<h3>席替えクイズの演出</h3>${seg('seatquiz',[['plain','シンプル'],['board','探偵の証拠ボード']])}`;
+  const tg=(key,t)=>`<label class="check" style="margin-right:18px"><input type="checkbox" data-fx="${key}" ${F[key]?'checked':''}>${t}</label>`;
+  return `<div class="panel" style="margin-top:12px">${h}<h3 style="margin-top:${h?'16px':'0'}">どの発表でも使える設定</h3><div class="btns">${tg('sound','効果音')}${tg('reduce','動きを減らす')}</div><p class="mut" style="margin:4px 0 0">「演出をスキップ」は進行中の演出だけをすぐに終え、「残りをすべて表示」は未公開の席をすべて公開します。</p></div>`;
+}
+function viewFinal(){
+  const c=S.confirmed,valid=c&&c.sig===sig(),pm=S.present,H=S.hint,pr=S.print,live=pm.flow==='live';
+  const pre=live?livePrecheck():[];
+  const flow=`<div class="okbox" style="border-color:var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span>席を決めるタイミング：<b>${live?'みんなの前で決める（確定＝発表）':'ここで決めて、調整してから発表'}</b></span><button class="btn ghost" data-act="go" data-v="2">②で変更する</button></div>`;
+  let status;
+  if(live){
+    status=pre.length?`<div class="err-box"><h3>このままでは席を決められません</h3><ul>${pre.map(m=>`<li>${esc(m)}</li>`).join('')}</ul><div class="btns" style="margin-top:10px"><button class="btn ghost" data-act="go" data-v="2">条件を見直す</button></div></div>`
+    :`<div class="okbox"><b class="okc">準備OK</b>　「${METHODS[S.method][0]}」で ${S.students.length}人を ${enabledSeats().length}席 に配置します（決め方は「席の決め方・条件」で変更できます）。<br>${S.present.mode==='instant'?'「すぐに表示」では、ボタンを押すと全員の席が一度に決まります。':S.present.mode==='all'?'一斉発表では、ボタンを押したときに全員の席が決まります。':'発表画面でボタンを押す（机をタップする）たびに、その席に座る人（ビンゴでは、その人の座る席）がその場で決まります。'}<br><span class="mut">必ず守る条件は、どの順番で決めても守られます。発表画面には、先生が登録した条件（席の指定・配慮）は表示されません。全員が決まった時点で確定し、印刷にも使えます。${valid?`今の確定済み座席表（${esc(c.at)}）は新しい配置に置き換わります。`:''}</span></div>`;
+  }else if(!c)status=`<div class="okbox" style="border-color:var(--line)"><p style="margin:0">まだ確定した座席表がありません。②で配置を作ってプレビューで確定するか、②で「みんなの前で決める」を選んでください。</p><div class="btns" style="margin-top:10px"><button class="btn ghost" data-act="go" data-v="3">プレビューへ</button></div></div>`;
+  else if(!valid)status=`<div class="err-box"><h3>確定した座席表は使えません</h3><p style="margin:0">確定したあとに名簿または教室の設定が変わりました。変更前の結果を今のクラスの座席表として発表・印刷しないよう、発表と印刷を止めています。配置を作り直して確定するか、②で「みんなの前で決める」を選んでください。</p><div class="btns" style="margin-top:10px"><button class="btn ghost" data-act="go" data-v="2">配置を作り直す</button></div></div>`;
+  else status=`<p class="lead" style="margin:0 0 16px">確定：${esc(c.at)}（${METHODS[c.method][0]}${c.live?'・みんなの前で確定':''}）。どの演出でも、公開の順番が変わるだけで座席は変わりません。</p>`;
+  const canStart=live?!pre.length:valid;
+  return `<section class="sec">
+    <div class="sechead"><div><h2>発表の進め方</h2></div></div>
+    ${flow}
+  </section>
+  <section class="sec">
+    <div class="sechead"><div><h2>発表のしかた</h2></div></div>
+    ${status}
+    <div class="pmodes">${MODES.map(([k,t,d])=>`<button class="mcard ${pm.mode===k?'on':''}" data-act="setPMode" data-v="${k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
+    ${pm.mode==='seatquiz'?`<div class="panel" style="margin-top:12px"><h3>ヒントに使ってよい項目</h3><div class="btns">${[['club','部活動'],['committee','委員会・係'],['free',esc(S.freeLabel||'自由項目')],['subject','選択科目'],['range','出席番号の範囲'],['parity','出席番号の偶数・奇数']].map(([k,t])=>`<label class="check" style="margin-right:14px"><input type="checkbox" data-hint="${k}" ${H[k]?'checked':''}>${t}</label>`).join('')}</div><p class="mut" style="margin:4px 0 0">空欄の項目はヒントにしません。使えるヒントがなくても答えは表示できます。</p></div>`:''}
+    ${fxPanel()}
+    <div class="btns" style="margin-top:16px"><button class="btn big" data-act="startPres" ${canStart?'':'disabled'}>${live?'みんなの前で決める':'発表をはじめる'}（${MODES.find(x=>x[0]===pm.mode)[1]}）</button></div>
+  </section>
+  ${valid?`<section class="sec"><div class="sechead"><div><h2>座席表の表示</h2><p class="lead">発表画面と印刷に反映されます。確定した座席は変わりません。</p></div></div><div class="two"><div class="panel">${dispControls()}</div><div class="panel"><div class="grid" style="--cols:2;max-width:420px;margin:0 auto">${(()=>{const st=sorted();const m=st.find(x=>x.sex==='男')||st[0],f=st.find(x=>x.sex==='女')||st[1]||st[0];return (m?deskHTML(m):'')+(f&&f!==m?deskHTML(f):'')})()}</div><p class="mut" style="text-align:center;margin:8px 0 0">机カードの見本</p></div></div></section>`:''}
+  ${valid?`<div class="stick btns" style="justify-content:space-between"><button class="btn ghost" data-act="go" data-v="3">戻る</button><button class="btn big" data-act="go" data-v="5">次へ：印刷</button></div>`:''}`;
+}
+
+function viewPrint(){
+  const c=S.confirmed,valid=c&&c.sig===sig(),pr=S.print;
+  if(!c)return `<section class="sec"><h2>印刷</h2><p class="mut">まだ確定した座席表がありません。③プレビューで確定するか、④の発表で席を決めてください。</p><div class="btns"><button class="btn big" data-act="go" data-v="${S.present.flow==='live'?4:3}">${S.present.flow==='live'?'④発表へ':'③プレビューへ'}</button></div></section>`;
+  if(!valid)return `<section class="sec"><h2>印刷</h2><div class="err-box"><h3>確定した座席表は使えません</h3><p style="margin:0">確定したあとに名簿または教室の設定が変わりました。変更前の結果を今のクラスの座席表として印刷しないよう、印刷を止めています。配置を作り直して確定してください。</p></div><button class="btn big" data-act="go" data-v="2">配置を作り直す</button></section>`;
+  return `<section class="sec"><div class="sechead"><div><h2>座席表の印刷・PDF保存</h2><p class="lead">発表をしなくても印刷できます。確定：${esc(c.at)}</p></div></div>
+  <div class="panel"><div class="printbar">
+    <label class="fld" style="margin:0"><span>用紙サイズ</span><select id="p_size">${Object.keys(PAPER).map(k=>`<option value="${k}" ${pr.size===k?'selected':''}>${PAPERNAME[k]}</option>`).join('')}</select></label>
+    <div class="fld" style="margin:0"><span>用紙の向き</span><div class="seg"><button class="${pr.orient==='port'?'on':''}" data-act="pOrient" data-v="port">縦</button><button class="${pr.orient==='land'?'on':''}" data-act="pOrient" data-v="land">横</button></div></div>
+    <div class="fld" style="margin:0"><span>出力する座席表</span><div class="seg"><button class="${pr.out==='student'?'on':''}" data-act="pOut" data-v="student">生徒目線のみ</button><button class="${pr.out==='teacher'?'on':''}" data-act="pOut" data-v="teacher">教師目線のみ</button><button class="${pr.out==='both'?'on':''}" data-act="pOut" data-v="both">両方</button></div></div>
+  </div>
+  <div class="btns" style="margin-top:14px"><button class="btn big" data-act="doPrint">印刷する</button><button class="btn big ghost" data-act="savePdf">PDFで保存</button><span class="paperchip" id="paperChip"></span></div>
+  <p class="mut" style="margin:8px 0 0">${inArtifact?'このプレビュー画面ではブラウザの印刷画面が開けないため、「印刷する」を押すと<b>選んだ用紙サイズのPDF</b>を保存します。保存したPDFを開いて印刷してください（倍率は「100％」または「実際のサイズ」）。':'印刷画面では用紙サイズ「<b id="paperChip2"></b>」、余白「なし」または「デフォルト」、倍率100％を選んでください。'}「PDFで保存」なら、印刷画面を使わずに選んだ用紙サイズのPDFができます。</p>
+  <div class="pvwrap" id="pvwrap"></div></div>
+  </section>
+  <section class="sec"><div class="sechead"><div><h2>座席表の表示</h2><p class="lead">印刷と発表画面に反映されます。確定した座席は変わりません。</p></div></div><div class="panel">${dispControls()}</div></section>
+  <div class="stick btns" style="justify-content:flex-start"><button class="btn ghost" data-act="go" data-v="4">戻る：発表</button></div>`;
+}
+
+/* ========== 印刷 ========== */
+const PRINT_CSS=`.page{position:relative;background:#fff;color:#000;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-after:page;page-break-after:always;break-inside:avoid}
+.page:last-child{break-after:auto;page-break-after:auto}
+.page .ph{display:flex;justify-content:space-between;align-items:baseline;border-bottom:.4mm solid #000;flex:none}
+.page .ph b{font-weight:900}
+.page .ph .per{font-weight:700;white-space:nowrap}
+.page .pbd{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.page .pod{border:.5mm solid #000;display:flex;align-items:center;justify-content:center;font-weight:900;letter-spacing:.4em;background:#eee;flex:none}
+.page .pg{display:grid;flex:none}
+.page .dk{border:.35mm solid #000;border-radius:1mm;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;justify-content:center;line-height:1.15;background:#fff;color:#000}
+.page .dk .l1,.page .dk .l2,.page .dk .l3{display:flex;align-items:baseline;white-space:nowrap;overflow:hidden}
+.page .dk .l2{flex:1;align-items:center}
+.page .dk .l3{align-items:center}
+.page .dk .no{font-weight:900}
+.page .dk .sx{font-weight:700;flex:none;line-height:1.1}
+.page .dk .nm{font-weight:900;white-space:nowrap;line-height:1.1}
+.page .dk .sj{white-space:nowrap;overflow:hidden}
+.page .dk.em{border-style:dashed;align-items:center;color:#555}
+`;
+function pageDims(){let [w,h]=PAPER[S.print.size];if(S.print.orient==='land')[w,h]=[h,w];return [w,h]}
+const paperLabel=()=>`${PAPERNAME[S.print.size]}・${S.print.orient==='land'?'横':'縦'}`;
+function pageHTML(view,W,H){
+  const c=S.confirmed,R=c.rows,C=c.cols,M=10,cw=W-2*M,ch=H-2*M,headH=Math.max(9,Math.min(14,ch*0.06)),podH=Math.max(7,Math.min(12,ch*0.05)),gv=Math.max(3,ch*0.02),g=Math.max(1.2,Math.min(3,cw*0.008)),a=1.55;
+  const gridH=ch-headH-podH-gv*2-1;
+  const wMax=(cw-g*(C-1))/C,hMax=(gridH-g*(R-1))/R;const w=Math.min(wMax,hMax*2.3),h=Math.min(hMax,w/1.2);
+  const gw=w*C+g*(C-1),D=S.display;
+  let cells='';
+  const NLC=classNameLen();
+  for(let vr=0;vr<R;vr++)for(let vc=0;vc<C;vc++){
+    const r=view==='student'?vr:R-1-vr,cc=view==='student'?vc:C-1-vc,k=K(r,cc);
+    if(c.disabled.includes(k)){cells+='<div></div>';continue}
+    const no=c.assign[k],s=no!=null?stu(no):null;
+    if(!s){cells+=`<div class="dk em" style="font-size:${(h*0.18).toFixed(2)}mm">空席</div>`;continue}
+    const sxOn=D.showSex&&s.sex,its=subItems(s),sjOn=its.length>0,sub=sxOn||sjOn;
+    const nF=Math.min(sub?h*0.36:h*0.42,(w*0.9)/Math.max(nameLen(s.name),NLC)),kF=Math.min(h*0.13,(w*0.66)/(nameLen(s.kana)*0.95)),noF=h*0.16,sbF=h*0.13;
+    const sc=D.colorOn&&s.sex==='男'?D.male:D.colorOn&&s.sex==='女'?D.female:null,qn=sc&&D.colorStyle==='num',bg=sc&&!qn?sc:'#fff';
+    const noSt=qn?`;background:${esc(sc)};display:inline-flex;align-items:center;justify-content:center;min-width:${(noF*1.45).toFixed(2)}mm;height:${(noF*1.45).toFixed(2)}mm;border:.25mm solid #000;border-radius:.6mm;line-height:1;padding:0 ${(noF*0.12).toFixed(2)}mm;box-sizing:border-box`:'';
+    const subH=sub?`<div class="l3" style="gap:${(w*0.03).toFixed(2)}mm;font-size:${sbF.toFixed(2)}mm">${sxOn?`<span class="sx">${esc(s.sex)}</span>`:''}${sjOn?`<span style="overflow:hidden;text-overflow:ellipsis">${esc(its.join('・'))}</span>`:''}</div>`:'';
+    cells+=`<div class="dk" style="padding:${(h*0.05).toFixed(2)}mm ${(w*0.04).toFixed(2)}mm;background:${esc(bg)}"><div class="l1" style="gap:${(w*0.04).toFixed(2)}mm${qn?';align-items:center':''}"><span class="no" style="font-size:${noF.toFixed(2)}mm${noSt}">${esc(s.no)}</span><span style="font-size:${kF.toFixed(2)}mm">${esc(s.kana)}</span></div><div class="l2"><span class="nm" style="font-size:${nF.toFixed(2)}mm">${esc(s.name)}</span></div>${subH}</div>`;
+  }
+  const pod=`<div class="pod" style="width:${Math.min(gw*0.42,90).toFixed(2)}mm;height:${podH.toFixed(2)}mm;font-size:${(podH*0.5).toFixed(2)}mm">教卓</div>`;
+  const grid=`<div class="pg" style="grid-template-columns:repeat(${C},${w.toFixed(2)}mm);grid-auto-rows:${h.toFixed(2)}mm;gap:${g.toFixed(2)}mm">${cells}</div>`;
+  const vlabel=view==='student'?'生徒目線（教卓を前に見た座席表）':'教師目線（教卓から教室を見た座席表）';
+  return `<div class="page" style="width:${W}mm;height:${(H-0.5).toFixed(2)}mm;padding:${M}mm"><div class="ph" style="height:${headH.toFixed(2)}mm"><span><b style="font-size:${(headH*0.55).toFixed(2)}mm">${esc(S.className)}　座席表</b><span style="font-size:${(headH*0.3).toFixed(2)}mm;margin-left:${(headH*0.4).toFixed(2)}mm">${vlabel}</span></span>${periodText()?`<b class="per" style="font-size:${(headH*0.42).toFixed(2)}mm">${esc(periodText())}</b>`:''}</div><div class="pbd" style="gap:${gv.toFixed(2)}mm">${view==='student'?pod+grid:grid+pod}</div></div>`;
+}
+function buildPages(){const [W,H]=pageDims(),o=S.print.out;return (o==='both'?['student','teacher']:[o]).map(v=>pageHTML(v,W,H)).join('')}
+function drawPrintPreview(){
+  const box=$('#pvwrap');if(!box)return;const [W,H]=pageDims();
+  $('#paperChip').textContent=`選択中：${paperLabel()}`;{const p2=$('#paperChip2');if(p2)p2.textContent=paperLabel()}
+  const pages=buildPages();const both=S.print.out==='both';
+  const avail=Math.max(200,box.clientWidth-32);const per=both&&avail>700?(avail-20)/2:avail;
+  const s=Math.min(1.2,per/(W*3.7795));
+  const tmp=document.createElement('div');tmp.innerHTML=pages;
+  box.innerHTML='';[...tmp.children].forEach((pg,i)=>{const w=document.createElement('div');w.innerHTML=`<div class="pv" style="width:${(W*3.7795*s).toFixed(1)}px;height:${(H*3.7795*s).toFixed(1)}px"></div><div class="pvcap">${i+1}ページ目：${i===0&&S.print.out!=='teacher'?'生徒目線':'教師目線'}（${paperLabel()}）</div>`;pg.style.transform=`scale(${s})`;w.firstChild.appendChild(pg);box.appendChild(w)});
+}
+function preparePrint(){const [W,H]=pageDims();$('#pageStyle').textContent=`@page{size:${W}mm ${H}mm;margin:0}`;$('#printArea').innerHTML=buildPages()}
+
+/* ========== PDF（ブラウザ内で作成） ========== */
+const PFONT='"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif';
+function fitText(ctx,txt,size,weight,maxW){ctx.font=`${weight} ${size}px ${PFONT}`;const w=ctx.measureText(txt).width;if(w>maxW&&w>0){size=size*maxW/w;ctx.font=`${weight} ${size}px ${PFONT}`}return size}
+function rrect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function drawPage(view,W,H,dpi){
+  const k=dpi/25.4,cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);
+  const ctx=cv.getContext('2d');ctx.scale(cv.width/W,cv.height/H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.textBaseline='alphabetic';
+  const c=S.confirmed,R=c.rows,C=c.cols,M=10,cw=W-2*M,ch=H-2*M,headH=Math.max(9,Math.min(14,ch*0.06)),podH=Math.max(7,Math.min(12,ch*0.05)),gv=Math.max(3,ch*0.02),g=Math.max(1.2,Math.min(3,cw*0.008)),a=1.55;
+  const gridH=ch-headH-podH-gv*2-1,wMax=(cw-g*(C-1))/C,hMax=(gridH-g*(R-1))/R,w=Math.min(wMax,hMax*2.3),h=Math.min(hMax,w/1.2);
+  const gw=w*C+g*(C-1),gh=h*R+g*(R-1),D=S.display,NLC=classNameLen();
+  // 見出し
+  ctx.fillStyle='#000';const per=periodText();
+  const tF=headH*0.55;let x=M;ctx.font=`900 ${tF}px ${PFONT}`;const title=`${S.className}　座席表`;ctx.fillText(title,x,M+headH*0.68);x+=ctx.measureText(title).width+headH*0.4;
+  ctx.font=`400 ${headH*0.3}px ${PFONT}`;ctx.fillText(view==='student'?'生徒目線（教卓を前に見た座席表）':'教師目線（教卓から教室を見た座席表）',x,M+headH*0.68);
+  if(per){const pF=fitText(ctx,per,headH*0.42,700,cw*0.45),pw=ctx.measureText(per).width,bx=M+cw-pw;ctx.fillText(per,bx,M+headH*0.68)}
+  ctx.lineWidth=0.4;ctx.beginPath();ctx.moveTo(M,M+headH);ctx.lineTo(M+cw,M+headH);ctx.stroke();
+  // 本体（縦方向に中央）
+  const total=podH+gv+gh,y0=M+headH+(ch-headH-total)/2,gx=M+(cw-gw)/2;
+  const gy=view==='student'?y0+podH+gv:y0,py=view==='student'?y0:y0+gh+gv;
+  const pw=Math.min(gw*0.42,90),px=M+(cw-pw)/2;
+  ctx.fillStyle='#eee';ctx.fillRect(px,py,pw,podH);ctx.lineWidth=0.5;ctx.strokeStyle='#000';ctx.strokeRect(px,py,pw,podH);
+  ctx.fillStyle='#000';ctx.font=`900 ${podH*0.5}px ${PFONT}`;ctx.textAlign='center';ctx.fillText('教　卓',px+pw/2,py+podH*0.68);ctx.textAlign='left';
+  for(let vr=0;vr<R;vr++)for(let vc=0;vc<C;vc++){
+    const r=view==='student'?vr:R-1-vr,cc=view==='student'?vc:C-1-vc,key=K(r,cc);
+    if(c.disabled.includes(key))continue;
+    const dx=gx+vc*(w+g),dy=gy+vr*(h+g),no=c.assign[key],s=no!=null?stu(no):null;
+    if(!s){ctx.setLineDash([1.2,0.8]);ctx.lineWidth=0.35;ctx.strokeStyle='#555';rrect(ctx,dx,dy,w,h,1);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#555';ctx.font=`400 ${h*0.18}px ${PFONT}`;ctx.textAlign='center';ctx.fillText('空席',dx+w/2,dy+h*0.58);ctx.textAlign='left';ctx.strokeStyle='#000';continue}
+    const sc=D.colorOn&&s.sex==='男'?D.male:D.colorOn&&s.sex==='女'?D.female:null,qn=sc&&D.colorStyle==='num',bg=sc&&!qn?sc:'#fff';
+    rrect(ctx,dx,dy,w,h,1);ctx.fillStyle=bg;ctx.fill();ctx.lineWidth=0.35;ctx.strokeStyle='#000';ctx.stroke();
+    ctx.save();rrect(ctx,dx,dy,w,h,1);ctx.clip();ctx.fillStyle='#000';
+    const padX=w*0.05,inner=w-padX*2,sxOn=D.showSex&&s.sex,its=subItems(s),sjOn=its.length>0,sub=sxOn||sjOn;
+    const noF=h*0.16;ctx.font=`900 ${noF}px ${PFONT}`;const nTxt=String(s.no);let nW;
+    if(qn){const tw=ctx.measureText(nTxt).width,sq=noF*1.4,bw=Math.max(sq,tw+noF*0.3),bx=dx+padX,by=dy+h*0.05;rrect(ctx,bx,by,bw,sq,0.6);ctx.fillStyle=sc;ctx.fill();ctx.lineWidth=0.25;ctx.strokeStyle='#000';ctx.stroke();ctx.fillStyle='#000';ctx.textAlign='center';ctx.fillText(nTxt,bx+bw/2,by+sq*0.5+noF*0.36);ctx.textAlign='left';nW=bw+w*0.04}
+    else{ctx.fillText(nTxt,dx+padX,dy+h*0.06+noF*0.9);nW=ctx.measureText(nTxt).width+w*0.04}
+    fitText(ctx,s.kana,Math.min(h*0.13,noF*0.8),400,inner-nW);ctx.fillText(s.kana,dx+padX+nW,dy+h*0.06+noF*0.9);
+    const nmF=Math.min(sub?h*0.36:h*0.42,(w*0.9)/Math.max(nameLen(s.name),NLC));
+    fitText(ctx,s.name,nmF,900,inner);
+    const top=dy+h*0.06+noF*1.15,bottom=sub?dy+h*0.8:dy+h*0.94,mid=(top+bottom)/2;
+    ctx.fillText(s.name,dx+padX,mid+nmF*0.36);
+    if(sub){const sF=h*0.13;ctx.font=`700 ${sF}px ${PFONT}`;let sx=dx+padX;const by=dy+h*0.92;
+      if(sxOn){ctx.fillText(s.sex,sx,by);sx+=ctx.measureText(s.sex).width+w*0.04}
+      if(sjOn){const t=its.join('・');fitText(ctx,t,sF,400,dx+w-padX-sx);ctx.fillText(t,sx,by)}}
+    ctx.restore();
+  }
+  return cv;
+}
+function pdfBytes(pages){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+  const obj=(n,body)=>{offs[n]=len;push(`${n} 0 obj\n`);body();push('\nendobj\n')};
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const n=pages.length,kids=pages.map((_,i)=>`${3+i*3} 0 R`).join(' ');
+  obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2,()=>push(`<< /Type /Pages /Kids [${kids}] /Count ${n} >>`));
+  pages.forEach((pg,i)=>{
+    const po=3+i*3,co=po+1,io=po+2,wpt=(pg.W*72/25.4).toFixed(2),hpt=(pg.H*72/25.4).toFixed(2);
+    obj(po,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wpt} ${hpt}] /Resources << /XObject << /Im${i} ${io} 0 R >> >> /Contents ${co} 0 R >>`));
+    const cs=`q ${wpt} 0 0 ${hpt} 0 0 cm /Im${i} Do Q`;
+    obj(co,()=>{push(`<< /Length ${cs.length} >>\nstream\n`);push(cs);push('\nendstream')});
+    obj(io,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${pg.wpx} /Height ${pg.hpx} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.jpg.length} >>\nstream\n`);push(pg.jpg);push('\nendstream')});
+  });
+  const xref=len,total=3+n*3;
+  let x=`xref\n0 ${total}\n0000000000 65535 f \n`;for(let i=1;i<total;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  push(x);push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+let pdfBusy=false;
+async function makePDF(){
+  if(pdfBusy)return null;pdfBusy=true;
+  try{
+    try{await Promise.race([Promise.all([document.fonts.load(`900 20px "Zen Kaku Gothic New"`),document.fonts.load(`400 20px "Zen Kaku Gothic New"`),document.fonts.load(`700 20px "Zen Kaku Gothic New"`)]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+    const [W,H]=pageDims(),o=S.print.out,views=o==='both'?['student','teacher']:[o];
+    const dpi=W*H>297*420*0.9?170:220,pages=[];
+    for(const v of views){const cv=drawPage(v,W,H,dpi);const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.93));pages.push({W,H,wpx:cv.width,hpx:cv.height,jpg:new Uint8Array(await b.arrayBuffer())})}
+    return pdfBytes(pages);
+  }finally{pdfBusy=false}
+}
+const pdfName=()=>`${S.className||'座席表'}_座席表_${PAPERNAME[S.print.size].replace(/[（）]/g,'')}${S.print.orient==='land'?'横':'縦'}.pdf`.replace(/[\\/:*?"<>|]/g,'');
+async function savePDF(note){toast('PDFを作っています…');const b=await makePDF();if(b){await saveFile(pdfName(),b);if(note)setTimeout(()=>toast(note),2700)}}
+
+/* ========== 発表 ========== */
+let PR=null,AC=null;
+function makeConfirmed(assign,method,live){
+  const now=new Date(),p2=n=>String(n).padStart(2,'0'),names={};S.students.forEach(s=>{names[s.no]=s.name});
+  const old=S.confirmed,same=old&&old.sig===sig()&&sameA(old.assign,assign);
+  if(old&&!same)S.prev={assign:{...old.assign},rows:old.rows,cols:old.cols,disabled:old.disabled.slice(),names:old.names||(old.sig===sig()?names:{}),at:old.at};
+  S.confirmed={assign:{...assign},rows:S.rows,cols:S.cols,disabled:S.disabled.slice(),sig:sig(),method,live:!!live,names,at:`${now.getFullYear()}/${p2(now.getMonth()+1)}/${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}`};
+  S.draft={assign:{...assign},method,sig:sig()};save();
+}
+function paradeCheck(){
+  const src=S.present.flow==='live'?S.confirmed:S.prev;
+  if(!src)return {ok:false,why:S.present.flow==='live'?'前回の確定済み座席表がありません。':'前回の確定済み座席表がありません（次に新しい座席表を確定したときから使えます）。'};
+  if(src.rows!==S.rows||src.cols!==S.cols)return {ok:false,why:`前回（${src.rows}段×${src.cols}列）と今回（${S.rows}段×${S.cols}列）で教室の大きさが違うため、席の位置を対応させられません。`};
+  return {ok:true,src};
+}
+function startPres(){
+  const live=S.present.flow==='live';
+  if(live&&livePrecheck().length){toast('先に条件を直してください');return}
+  if(!live&&!(S.confirmed&&S.confirmed.sig===sig()))return;
+  const c=live?{assign:{},rows:S.rows,cols:S.cols,disabled:S.disabled.slice()}:S.confirmed;const L={rows:c.rows,cols:c.cols,disabled:c.disabled};
+  const fx={...S.present.fx},pc=paradeCheck();
+  const inc=live&&S.present.mode!=='instant';
+  PR={inc,emptyK:new Set(),plan:null,done:!live,live:live&&!inc?'wait':null,liveErr:null,mode:S.present.mode,unit:S.present.slotUnit,assign:c.assign,L,revealed:new Set(),newly:new Set(),hl:new Set(),lit:null,spin:null,timer:null,drawn:[],bigNo:null,runs:live?[]:computeRuns(c),runsDone:new Set(),bingoKeys:new Set(),quiz:null,qtext:'',
+    fx,allFx:fx.all==='parade'&&!pc.ok?'countdown':fx.all,paradeSrc:pc.ok?{...pc.src}:null,rm:!!fx.reduce||matchMedia('(prefers-reduced-motion: reduce)').matches,anim:null,goalDone:false,parade:null,domWait:false,tNormal:false,dim:false,
+    revealedNos(){return new Set([...this.revealed].map(k=>this.assign[k]).filter(v=>v!=null))}};
+  if(fx.sound){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){AC=null}}
+  if(!$('#fxl')){const d=document.createElement('div');d.id='fxl';document.body.appendChild(d)}
+  $('#pres').hidden=false;document.body.style.overflow='hidden';
+  if(!live||inc)afterConfirmSetup();
+  renderPres();
+}
+function afterConfirmSetup(){
+  if(PR.mode==='instant'){revealAll(false);PR.goalDone=true}
+  if(PR.mode==='all'&&PR.allFx==='parade'&&PR.paradeSrc)paradeSetup(PR.paradeSrc);
+  if(PR.mode==='all'&&PR.allFx==='domino')PR.domWait=true;
+}
+/* 押すたびに決める：公開済み・決定済みの席を固定したまま、残りの配置案を作り直す */
+function planWith(){
+  if(S.method==='number')return numberAssign();
+  const C0=S.conds,D0=S.disabled,known=Object.entries(PR.assign),kNos=new Set(known.map(([,n])=>n)),kSeats=new Set(known.map(([k])=>k));
+  try{
+    S.disabled=D0.concat([...PR.emptyK]);
+    if(S.method==='random'){const a={...PR.assign},free=shuffle(enabledSeats().filter(k=>a[k]==null));shuffle(S.students.map(x=>x.no).filter(n=>!kNos.has(n))).forEach((n,i)=>{if(free[i])a[free[i]]=n});return a}
+    S.conds={...C0,fixed:C0.fixed.filter(f=>!kNos.has(f.no)&&!kSeats.has(f.k)).concat(known.map(([k,no])=>({no,k})))};
+    const r=solveCond(1500);return r.ok?r.assign:null;
+  }finally{S.conds=C0;S.disabled=D0}
+}
+function decidePlan(){const p=planWith();if(p)PR.plan=p;return PR.plan}
+function ensureKeys(keys){
+  if(!PR||!PR.inc||PR.done)return;
+  const und=keys.filter(k=>PR.assign[k]==null&&!PR.emptyK.has(k)&&!PR.L.disabled.includes(k));if(!und.length)return;
+  const plan=decidePlan();if(!plan)return;
+  for(const k of und){if(plan[k]!=null)PR.assign[k]=plan[k];else PR.emptyK.add(k)}
+  checkComplete();
+}
+function ensureStudent(no){
+  let k=Object.keys(PR.assign).find(x=>PR.assign[x]===no);if(k||!PR.inc||PR.done)return k;
+  const plan=decidePlan();if(!plan)return null;k=Object.keys(plan).find(x=>plan[x]===no);if(k){PR.assign[k]=no;checkComplete()}return k;
+}
+function checkComplete(){
+  if(!PR.inc||PR.done||Object.keys(PR.assign).length<S.students.length)return;
+  enabledSeats(PR.L).forEach(k=>{if(PR.assign[k]==null)PR.emptyK.add(k)});
+  makeConfirmed(PR.assign,S.method,true);PR.assign=S.confirmed.assign;PR.done=true;
+  setTimeout(()=>toast('全員の席が決まりました（この座席表で確定しました）'),300);
+}
+function isCand(k){return !PR.revealed.has(k)&&!PR.L.disabled.includes(k)&&(PR.inc?!PR.emptyK.has(k):PR.assign[k]!=null)}
+function liveRuns(){const a={};enabledSeats(PR.L).forEach(k=>{if(PR.inc?!PR.emptyK.has(k):PR.assign[k]!=null)a[k]=1});return computeRuns({rows:PR.L.rows,cols:PR.L.cols,disabled:PR.L.disabled,assign:a})}
+function genAssign(){
+  let res=S.method==='number'?{ok:true,assign:numberAssign()}:S.method==='random'?{ok:true,assign:randomAssign()}:solveCond(2500);
+  if(res.ok&&[...integrity(res.assign),...(S.method==='cond'?checkHard(res.assign):[])].length)res={ok:false,proven:false};
+  return res;
+}
+function paradeMore(){
+  if(!PR||PR.anim||PR.parade)return;
+  if(S.method==='number'){toast('出席番号順では席が変わらないため、引っ越しできません');return}
+  let res;for(let i=0;i<5;i++){res=genAssign();if(!res.ok||!sameA(res.assign,PR.assign))break}
+  if(!res.ok){toast(res.proven?'条件をすべて満たす配置が作れませんでした':'時間内に配置が見つかりませんでした。もう一度押してください');return}
+  if(sameA(res.assign,PR.assign)){toast('条件により、これ以外の配置が見つかりませんでした');return}
+  makeConfirmed(res.assign,S.method,true);
+  PR.paradeSrc={...S.prev};PR.assign=S.confirmed.assign;PR.runs=computeRuns(S.confirmed);PR.runsDone=new Set();
+  PR.revealed=new Set();PR.hl=new Set();PR.newly=new Set();PR.moves=(PR.moves||1)+1;
+  paradeSetup(PR.paradeSrc);renderPres();paradeGo();
+}
+function liveDecide(){
+  if(!PR||PR.live!=='wait')return;PR.live='rolling';PR.liveErr=null;renderPres();
+  const keys=enabledSeats(PR.L);PR.timer=setInterval(()=>{setLit(keys[rnd(keys.length)]);snd('tick')},90);
+  setTimeout(()=>{
+    if(!PR||PR.live!=='rolling')return;stopTimers();setLit(null);
+    const res=genAssign();
+    if(!res.ok){PR.live='wait';PR.liveErr=res.proven?'条件をすべて満たす配置が作れませんでした。先生用の画面で条件を見直してください。':'時間内に配置が見つかりませんでした。もう一度ボタンを押してください。';renderPres();return}
+    makeConfirmed(res.assign,S.method,true);
+    PR.assign=S.confirmed.assign;PR.runs=computeRuns(S.confirmed);PR.live=null;
+    afterConfirmSetup();if(PR.mode==='instant')PR.newly=new Set(Object.keys(PR.assign));
+    renderPres();snd('open');const ov=$('#pover');if(ov){ov.innerHTML='<div class="bg" style="color:#1f4d3a">確定！</div>';setTimeout(()=>{const o=$('#pover');if(o&&o.textContent==='確定！')o.innerHTML=''},1400)}
+  },1800);
+}
+function computeRuns(c){
+  const occ=k=>!c.disabled.includes(k)&&c.assign[k]!=null,runs=[];
+  const scan=(lines)=>{for(const line of lines){let cur=[];for(const k of [...line,null]){if(k&&occ(k))cur.push(k);else{if(cur.length>=3)runs.push(cur);cur=[]}}}};
+  scan([...Array(c.rows).keys()].map(r=>[...Array(c.cols).keys()].map(cc=>K(r,cc))));
+  scan([...Array(c.cols).keys()].map(cc=>[...Array(c.rows).keys()].map(r=>K(r,cc))));
+  return runs;
+}
+const occKeys=()=>PR.inc&&!PR.done?enabledSeats(PR.L).filter(k=>!PR.emptyK.has(k)):Object.keys(PR.assign).filter(k=>!PR.L.disabled.includes(k));
+const hiddenOcc=()=>occKeys().filter(k=>!PR.revealed.has(k));
+const hiddenAll=()=>enabledSeats(PR.L).filter(k=>!PR.revealed.has(k));
+function stopTimers(){clearInterval(PR.timer);clearTimeout(PR.timer);PR.timer=null}
+function reveal(keys,hl=true){if(PR.inc)ensureKeys(keys);keys=keys.filter(k=>!PR.revealed.has(k));PR.newly=new Set(keys);keys.forEach(k=>PR.revealed.add(k));if(hl)PR.hl=new Set(keys)}
+function revealAll(anim=true){stopTimers();PR.spin=null;PR.lit=null;PR.parade=null;PR.domWait=false;reveal(hiddenAll(),false);if(!anim)PR.newly=new Set();PR.hl=new Set();if(PR.quiz&&!PR.quiz.done)PR.quiz.done=true}
+const cellEl=k=>document.querySelector(`#pgrid [data-k="${k}"]`);
+
+/* --- 演出の管理（スキップ・中断・音） --- */
+function fxBegin(onFinish){if(PR.anim)fxEnd();const a={timers:[],anims:[],els:[],iv:null,onFinish,natural:false};PR.anim=a;return a}
+function fxT(a,fn,ms){a.timers.push(setTimeout(()=>{if(PR&&PR.anim===a)fn()},ms))}
+function fxKill(a){a.timers.forEach(clearTimeout);clearInterval(a.iv);a.anims.forEach(x=>{try{x.cancel()}catch(e){}});a.els.forEach(e=>e.remove())}
+function fxEnd(){const a=PR&&PR.anim;if(!a)return;PR.anim=null;fxKill(a);if(a.onFinish)a.onFinish();renderPres()}
+function snd(kind){
+  if(!PR||!PR.fx.sound||!AC)return;
+  try{const seq={land:[[520,.07],[390,.08]],open:[[660,.06],[990,.1]],goal:[[523,.1],[659,.1],[784,.1],[1047,.3]],tick:[[1400,.015]],stamp:[[160,.09]]}[kind]||[];let t=AC.currentTime;
+    for(const [f,d] of seq){const o=AC.createOscillator(),g=AC.createGain();o.type=kind==='stamp'?'square':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(kind==='tick'?.06:.22,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d*.85}}catch(e){}
+}
+function refreshCell(k,anim){
+  const el=cellEl(k);if(!el)return;const t=document.createElement('div');t.innerHTML=presCell(k);const n=t.firstElementChild;
+  if(anim){const inner=n.firstElementChild;if(inner)inner.classList.add(PR.rm?'fadein':anim);if(anim==='dom'&&!PR.rm)n.insertAdjacentHTML('beforeend','<div class="hid fall">？</div>')}
+  el.replaceWith(n);
+}
+function confetti(x,y,n=60){
+  const L=$('#fxl');if(!L||PR.rm)return;const cols=['#f0c23a','#ff6b9d','#5fd39a','#6fb3ff','#ffffff'];
+  for(let i=0;i<n;i++){const d=document.createElement('i');d.className='conf';d.style.left=x+'px';d.style.top=y+'px';d.style.background=cols[i%5];L.appendChild(d);
+    const ang=-Math.PI*(.1+.8*Math.random()),sp=120+Math.random()*240,dx=Math.cos(ang)*sp,dy=Math.sin(ang)*sp;
+    d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${dx}px,${dy+280}px) rotate(${rnd(720)}deg)`,opacity:0}],{duration:1200+rnd(400),easing:'cubic-bezier(.2,.6,.4,1)'}).onfinish=()=>d.remove()}
+}
+function flyerEl(cls,r,html){const e=document.createElement('div');e.className=cls;Object.assign(e.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});e.innerHTML=html;$('#fxl').appendChild(e);return e}
+function arcFly(el,fr,tr,dur){
+  const dx=tr.left-fr.left,dy=tr.top-fr.top,len=Math.hypot(dx,dy)||1,b=Math.min(140,len*.28+28),px=-dy/len*b,py=dx/len*b;
+  return el.animate([{transform:'translate(0,0) scale(1)'},{transform:'translate(0,-10px) scale(1.1)',offset:.15},{transform:`translate(${dx/2+px}px,${dy/2+py-10}px) scale(1.1)`,offset:.55},{transform:`translate(${dx}px,${dy}px) scale(1)`}],{duration:dur,easing:'ease-in-out',fill:'forwards'});
+}
+
+/* --- ゴールテープ --- */
+function goalCount(){if(PR.inc&&!PR.done)return [[...PR.revealed].filter(k=>PR.assign[k]!=null).length,S.students.length];const occ=occKeys();return [occ.filter(k=>PR.revealed.has(k)).length,occ.length]}
+function updateGoalBar(){const [n,t]=goalCount();const r=$('#runner'),c=$('#tcount');if(r)r.style.left=`calc(104px + (100% - 160px) * ${t?n/t:0})`;if(c)c.textContent=`${n}/${t}人`;const pc=$('.ptitle .pcount');if(pc&&!PR.live&&!(PR.parade&&PR.parade.stage!=='run'))pc.textContent=`公開 ${n}/${t}`}
+function checkGoal(){
+  if(!PR||!PR.fx.goal||PR.goalDone||PR.anim||PR.live||PR.spin||PR.mode==='instant')return;
+  const [n,t]=goalCount();if(!t||n<t)return;PR.goalDone=true;
+  const a=fxBegin(()=>{revealAll(false)});
+  const tp=$('#track .tape'),rn=$('#runner');if(tp)tp.classList.add('broke');if(rn)rn.classList.add('win');snd('goal');
+  const r=tp&&tp.getBoundingClientRect();if(r)confetti(r.left,r.top,90);
+  const sb=$('[data-act=pSkip]');if(sb)sb.disabled=false;
+  fxT(a,()=>{a.natural=true;fxEnd()},PR.rm?300:1500);
+}
+
+/* --- 描画 --- */
+const CHEST=`<div class="chest"><div class="cglow"></div><svg class="clid" viewBox="0 0 160 46" aria-hidden="true"><use href="#cLid"/></svg><svg class="cbase" viewBox="0 0 160 70" aria-hidden="true"><use href="#cBase"/></svg></div>`;
+const FX_DEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="wB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d5a2b"/><stop offset=".55" stop-color="#6e4120"/><stop offset="1" stop-color="#4b2a12"/></linearGradient>
+<linearGradient id="wL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b37c44"/><stop offset=".6" stop-color="#7c4c22"/><stop offset="1" stop-color="#5c3416"/></linearGradient>
+<linearGradient id="ir" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2c2f33"/><stop offset=".45" stop-color="#858b92"/><stop offset="1" stop-color="#2c2f33"/></linearGradient>
+<linearGradient id="irH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a9097"/><stop offset="1" stop-color="#2a2d31"/></linearGradient>
+<linearGradient id="brs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".4" stop-color="#e0b030"/><stop offset="1" stop-color="#8a6208"/></linearGradient>
+<radialGradient id="rvt" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#f6f6f6"/><stop offset=".5" stop-color="#8a8f96"/><stop offset="1" stop-color="#33363a"/></radialGradient>
+<clipPath id="lidClip"><path d="M6 46 L6 28 Q6 3 80 3 Q154 3 154 28 L154 46 Z"/></clipPath>
+<symbol id="cBase" viewBox="0 0 160 70">
+<ellipse cx="80" cy="66" rx="76" ry="4" fill="rgba(0,0,0,.45)"/>
+<rect x="6" y="0" width="148" height="62" rx="2" fill="url(#wB)" stroke="#2a1708" stroke-width="1.5"/>
+<g stroke="#2e1a09" stroke-width="1" opacity=".75"><line x1="6" y1="21" x2="154" y2="21"/><line x1="6" y1="41" x2="154" y2="41"/></g>
+<g stroke="#c48a50" stroke-width=".8" opacity=".35"><line x1="6" y1="22.2" x2="154" y2="22.2"/><line x1="6" y1="42.2" x2="154" y2="42.2"/></g>
+<g fill="none" stroke="#2e1a09" stroke-width=".7" opacity=".4"><path d="M38 8 C60 5 90 11 122 7"/><path d="M36 15 C70 17 95 12 124 15"/><path d="M40 30 C64 27 92 33 122 29"/><path d="M38 50 C62 53 94 48 122 52"/></g>
+<rect x="20" y="0" width="13" height="62" fill="url(#ir)"/><rect x="127" y="0" width="13" height="62" fill="url(#ir)"/>
+<rect x="6" y="0" width="148" height="5" fill="url(#irH)"/><rect x="6" y="56" width="148" height="7" rx="1" fill="url(#irH)"/>
+<path d="M6 44 L6 63 L20 63 L20 56 L12 56 L12 44 Z" fill="url(#irH)"/><path d="M154 44 L154 63 L140 63 L140 56 L148 56 L148 44 Z" fill="url(#irH)"/>
+<g fill="url(#rvt)"><circle cx="26.5" cy="11" r="1.9"/><circle cx="26.5" cy="31" r="1.9"/><circle cx="26.5" cy="49" r="1.9"/><circle cx="133.5" cy="11" r="1.9"/><circle cx="133.5" cy="31" r="1.9"/><circle cx="133.5" cy="49" r="1.9"/><circle cx="50" cy="59.5" r="1.7"/><circle cx="80" cy="59.5" r="1.7"/><circle cx="110" cy="59.5" r="1.7"/></g>
+<rect x="68" y="3" width="24" height="25" rx="3" fill="url(#brs)" stroke="#5a4005"/>
+<circle cx="80" cy="13" r="3.2" fill="#2a1a05"/><path d="M78.6 14.5 L81.4 14.5 L82.2 22 L77.8 22 Z" fill="#2a1a05"/>
+<g fill="#5a4005"><circle cx="71.5" cy="6.5" r="1"/><circle cx="88.5" cy="6.5" r="1"/><circle cx="71.5" cy="24.5" r="1"/><circle cx="88.5" cy="24.5" r="1"/></g>
+</symbol>
+<symbol id="cLid" viewBox="0 0 160 46">
+<path d="M6 46 L6 28 Q6 3 80 3 Q154 3 154 28 L154 46 Z" fill="url(#wL)" stroke="#2a1708" stroke-width="1.5"/>
+<g clip-path="url(#lidClip)"><path d="M6 30 Q10 13 80 12 Q150 13 154 30" fill="none" stroke="#2e1a09" stroke-width="1" opacity=".6"/><path d="M6 31.3 Q10 14.3 80 13.3 Q150 14.3 154 31.3" fill="none" stroke="#d29a5c" stroke-width=".8" opacity=".35"/>
+<path d="M36 24 C60 20 100 26 124 22" fill="none" stroke="#2e1a09" stroke-width=".7" opacity=".35"/><path d="M36 36 C58 39 100 34 124 37" fill="none" stroke="#2e1a09" stroke-width=".7" opacity=".35"/>
+<rect x="20" y="0" width="13" height="46" fill="url(#ir)"/><rect x="127" y="0" width="13" height="46" fill="url(#ir)"/><rect x="0" y="39" width="160" height="7" fill="url(#irH)"/></g>
+<path d="M16 20 Q22 9 80 7" fill="none" stroke="#fff" stroke-width="2" opacity=".25" stroke-linecap="round"/>
+<g fill="url(#rvt)"><circle cx="26.5" cy="20" r="1.9"/><circle cx="26.5" cy="32" r="1.9"/><circle cx="133.5" cy="20" r="1.9"/><circle cx="133.5" cy="32" r="1.9"/></g>
+<path d="M71 29 h18 v17 h-18 z" fill="url(#brs)" stroke="#5a4005"/><rect x="77" y="37" width="6" height="5" rx="1" fill="#2a1a05"/>
+</symbol></defs></svg>`;
+const GACHA=`<svg viewBox="0 0 90 112" aria-hidden="true"><defs><radialGradient id="gGl" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".45" stop-color="#d9f0ff" stop-opacity=".25"/><stop offset="1" stop-color="#9fc7e6" stop-opacity=".45"/></radialGradient><linearGradient id="gBd" x1="0" x2="1"><stop offset="0" stop-color="#e8545a"/><stop offset=".5" stop-color="#c62f35"/><stop offset="1" stop-color="#8f1d22"/></linearGradient></defs>
+<rect x="35" y="1" width="20" height="7" rx="2" fill="#8f1d22"/>
+<g stroke="rgba(0,0,0,.3)" stroke-width=".8">${[[30,50,'#f0c23a'],[45,54,'#5fd39a'],[60,49,'#6fb3ff'],[35,36,'#ff6b9d'],[54,35,'#f0c23a'],[44,22,'#6fb3ff'],[24,40,'#5fd39a'],[66,36,'#ff6b9d'],[48,42,'#fff']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="7" fill="${c}"/><path d="M${x-7} ${y} A7 7 0 0 0 ${x+7} ${y} Z" fill="#fafafa"/>`).join('')}</g>
+<circle cx="45" cy="38" r="31" fill="url(#gGl)" stroke="#fff" stroke-width="2"/>
+<path d="M12 64 h66 l-4 44 h-58 z" fill="url(#gBd)" stroke="#5e1014" stroke-width="1.5"/><rect x="9" y="61" width="72" height="7" rx="3" fill="#8f1d22"/>
+<g class="handle"><circle cx="45" cy="82" r="10" fill="#f3f3f3" stroke="#555" stroke-width="1.5"/><rect x="42.5" y="70" width="5" height="24" rx="2.5" fill="#666"/></g>
+<rect class="outlet" x="33" y="96" width="24" height="9" rx="3" fill="#2a0a0c"/></svg>`;
+const RUNNER=`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="24" cy="7" r="5" fill="#ffe0bd" stroke="#333"/><g stroke="#f0c23a" stroke-width="4" stroke-linecap="round" fill="none"><path d="M22 13 L18 25"/><path d="M21 16 L29 20"/><path d="M20 17 L12 19"/></g><g stroke="#1d3a8a" stroke-width="4" stroke-linecap="round" fill="none"><path d="M18 25 L26 31 L24 38"/><path d="M18 25 L12 32 L5 31"/></g></svg>`;
+
+function presCell(k){
+  if(PR.L.disabled.includes(k))return '<div class="pc gap"></div>';
+  if(PR.live)return `<div class="pc ${PR.lit===k?'lit':''}" data-k="${k}"><div class="hid">？</div></div>`;
+  const no=PR.assign[k],s=no!=null?stu(no):null,rev=PR.revealed.has(k),fx=PR.fx;
+  const cls=['pc'];if(rev)cls.push('revd');if(PR.hl.has(k))cls.push('hl');if(PR.bingoKeys.has(k))cls.push('bingo');if(PR.lit===k)cls.push('lit');
+  const C=(inner,extra='')=>`<div class="${cls.join(' ')}" data-k="${k}" ${extra}>${inner}</div>`;
+  if(PR.parade&&!rev){const v=PR.parade.show[k];return C(v!=null&&stu(v)?deskHTML(stu(v),{extra:'old'}):'<div class="frame"></div>')}
+  if(PR.spin&&PR.spin.keys.includes(k))return C('<div class="spin"><small>抽選中</small><span></span></div>');
+  const tre=PR.mode==='treasure';
+  if(rev){
+    const nw=PR.newly.has(k)?(PR.rm?'fadein':'new'):'';
+    if(tre&&!PR.tNormal)return C(s?deskHTML(s,{extra:'op '+nw}):`<div class="emp op ${nw}">空席</div>`);
+    return C(s?deskHTML(s,{extra:nw}):`<div class="emp">空席</div>`);
+  }
+  if(tre){cls.push('tap');return C(fx.treasure==='capsule'?'<div class="hid cap"><span class="minicap"></span></div>':CHEST,'data-act="pTap" role="button" tabindex="0" aria-label="開ける"')}
+  if(!s&&(!PR.inc||PR.emptyK.has(k)))return C('<div class="emp">空席</div>');
+  const tappable=PR.mode==='flip'||(PR.mode==='all'&&PR.domWait)||(PR.mode==='seatquiz'&&(!PR.quiz||PR.quiz.done||!PR.quiz.hints.length));
+  if(tappable)cls.push('tap');
+  return C(PR.mode==='flip'&&fx.flip==='fude'?'<div class="washi"><span class="seal">封</span></div>':'<div class="hid">？</div>',tappable?'data-act="pTap" role="button" tabindex="0" aria-label="未発表の席"':'');
+}
+function presSide(){
+  const m=PR.mode;
+  if(PR.live)return `<div class="qtitle">${PR.live==='rolling'?'席を決めています…':'これから席を決めます'}</div><p style="font-size:18px">${PR.live==='rolling'?'まもなく確定します。':`ボタンを押すと、その場で全員の席が決まって確定します。決まった席は「${esc(MODES.find(x=>x[0]===m)[1])}」で発表します。`}</p>${PR.liveErr?`<div class="answer" style="font-size:20px;background:#ffe1dc">${esc(PR.liveErr)}</div>`:''}`;
+  if(m==='bingo')return `<div class="bigcap">出席番号</div><div class="bignum">${PR.bigNo??'—'}</div><div class="bigcap">${PR.bigNo!=null?esc(stu(PR.bigNo)?.name||''):'「抽選する」を押してください'}</div><div><div class="pcount">抽選した番号（${PR.drawn.length}/${S.students.length}）</div><div class="chips">${PR.drawn.map(n=>`<span>${n}</span>`).join('')}</div></div>`;
+  if(m==='quizcol')return `<div class="qtitle">クイズに正解したら<br>次の列が開きます</div><label class="pcount" for="qtext">問題を画面に出す（任意）</label><textarea id="qtext" class="qtext" placeholder="例：「いとをかし」の意味は？">${esc(PR.qtext)}</textarea>${PR.qtext?`<div class="qshow">${esc(PR.qtext)}</div>`:''}`;
+  if(m==='seatquiz'){
+    const q=PR.quiz,board=PR.fx.seatquiz==='board';
+    if(!q)return `<div class="${board?'bhead pin':'qtitle'}">${board?'証拠ボード':'席替えクイズ'}</div><p class="bnote">まだ発表していない席（？）をタップするか、ランダムで選んでください。</p><button class="pb" data-act="qRandom" ${hiddenOcc().length?'':'disabled'}>ランダムで席を選ぶ</button>`;
+    const s=stu(PR.assign[q.k]),pool=hintPool(s.no),used=pool.filter(h=>q.hints.includes(h.id));
+    const cand=S.students.filter(x=>!PR.revealedNos().has(x.no)||x.no===s.no).filter(x=>used.every(u=>u.test(x))).length;
+    const left=pool.length-used.length;
+    const R=[-2,1.5,-1,2.5,-1.5],NC=['#fff59d','#ffd1dc','#c8f0d8','#cfe3ff','#ffe0b2'];
+    const list=board?`<ul class="notes">${q.hintTexts.map((t,i)=>`<li class="pin" style="--r:${R[i%5]}deg;--nc:${NC[i%5]}">${esc(t)}</li>`).join('')}</ul>`:`<ul class="hints">${q.hintTexts.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+    const ans=q.done?`<div class="answer">${esc(s.no)}番　${esc(s.name)}</div>`:board?'<div class="bslot">？</div>':'';
+    return `<div class="${board?'bhead pin':'qtitle'}">この席に座るのは誰？</div>${list}${!pool.length?'<p class="bnote">使えるヒントはありません。</p>':''}${ans}${!q.done?`<div class="pcount">${q.hints.length?`あてはまる人：${cand}人`:'ヒントを出してみましょう'}</div><div class="pbtns"><button class="pb" data-act="qHint" ${left?'':'disabled'}>${left?'次のヒント':'ヒントはもうありません'}</button><button class="pb ${left?'ghost':''}" data-act="qAnswer">答えを表示</button></div>`:`<div class="pbtns"><button class="pb" data-act="qNext" ${hiddenOcc().length?'':'disabled'}>別の席を選ぶ</button><button class="pb ghost" data-act="qRandom" ${hiddenOcc().length?'':'disabled'}>ランダムで選ぶ</button></div>`}`;
+  }
+  return '';
+}
+function presButtons(){
+  const m=PR.mode,hid=hiddenOcc().length,a=PR.anim;
+  if(PR.live)return PR.live==='rolling'?'<button class="pb" disabled>抽選中…</button>':`<button class="pb" data-act="liveDecide">${PR.liveErr?'もう一度決める':'席を決めて確定する'}</button>`;
+  if(m==='slot')return `<div class="pseg"><button class="${PR.unit==='seat'?'on':''}" data-act="slotUnit2" data-v="seat" ${PR.spin?'disabled':''}>１席ずつ</button><button class="${PR.unit==='col'?'on':''}" data-act="slotUnit2" data-v="col" ${PR.spin?'disabled':''}>縦１列ずつ</button><button class="${PR.unit==='all'?'on':''}" data-act="slotUnit2" data-v="all" ${PR.spin?'disabled':''}>全員一気に</button></div>`+(PR.spin?`<button class="pb" data-act="slotStop">ストップ</button>`:`<button class="pb" data-act="slotStart" ${hid&&!a?'':'disabled'}>スタート</button>`);
+  if(m==='all'){
+    if(PR.parade)return PR.parade.stage==='prev'?'<button class="pb" data-act="paradeGo">引っ越し開始</button>':'';
+    if(PR.allFx==='parade'&&PR.paradeSrc&&!a&&!hiddenAll().length)return S.method==='number'?'':`<span class="pcount">${PR.moves>1?`${PR.moves}回目の引っ越し完了`:''}</span><button class="pb" data-act="paradeAgain">さらに引っ越す</button>`;
+    if(PR.domWait)return '<span class="pcount strong">日直さん、最初に開ける机をタップ！</span>';
+    return PR.allFx==='countdown'?`<button class="pb" data-act="countdown" ${hid&&!a?'':'disabled'}>カウントダウン開始</button>`:'';
+  }
+  if(m==='bingo')return `<button class="pb" data-act="bingoDraw" ${PR.drawn.length<S.students.length&&!a?'':'disabled'}>${PR.drawn.length<S.students.length?'抽選する':'抽選終了'}</button>`;
+  if(m==='roulette'){if(a&&a.kind==='rou')return a.stopping?'<button class="pb" disabled>止まります…</button>':'<button class="pb" data-act="rouStop">ストップ</button>';return `<button class="pb" data-act="rouStart" ${hid&&!a?'':'disabled'}>スタート</button>`}
+  if(m==='quizcol')return `<button class="pb" data-act="nextCol" ${hid&&!a?'':'disabled'}>正解！ 次の列を開く</button>`;
+  if(m==='flip')return hid?`<span class="pcount">${PR.fx.flip==='fude'?'封印札の机をタップして開封します':'？の机をタップしてめくります'}</span>`:'';
+  if(m==='treasure'){if(!hiddenAll().length)return PR.tNormal?'':'<button class="pb" data-act="toNormal">通常の座席表へ</button>';return `<span class="pcount">${PR.fx.treasure==='capsule'?'机をタップするとカプセルが届きます':'宝箱をタップして開けよう'}</span>`}
+  return '';
+}
+function renderPres(){
+  if(!PR)return;
+  const L=PR.L,mname=MODES.find(x=>x[0]===PR.mode)[1];
+  let cells='';for(let r=0;r<L.rows;r++)for(let c=0;c<L.cols;c++)cells+=presCell(K(r,c));
+  const side=presSide(),board=PR.mode==='seatquiz'&&PR.fx.seatquiz==='board'&&!PR.live;
+  const [n,t]=PR.live?[0,0]:goalCount();
+  const status=PR.live?'これから決定':PR.parade&&PR.parade.stage!=='run'?'前回の座席表':`公開 ${n}/${t}`;
+  const gacha=PR.mode==='treasure'&&PR.fx.treasure==='capsule'&&!PR.live?`<div class="gacha" id="gacha">${GACHA}</div>`:'';
+  const showTrack=PR.fx.goal&&!PR.live&&PR.mode!=='instant';
+  const pres=$('#pres');pres.className=(PR.dim?'dark ':'')+(PR.rm?'rm':'');
+  pres.innerHTML=`${FX_DEFS}<div class="ptop"><div class="ptitle"><b>${esc(S.className)}</b><span>${mname}　<span class="pcount">${status}</span></span></div><div class="pbtns">${presButtons()}${PR.live?'':`<button class="pb ghost" data-act="pSkip" ${PR.anim||PR.spin?'':'disabled'}>演出をスキップ</button><button class="pb ghost" data-act="pRevealAll" ${hiddenAll().length||PR.parade?'':'disabled'}>残りをすべて表示</button>`}${PR.live?'':`<button class="pb ghost" data-act="pDisp" aria-expanded="${PR.dispOpen?'true':'false'}">表示</button>`}<button class="pb ghost" data-act="pClose">終了</button></div></div>${PR.dispOpen&&!PR.live?`<div class="pdisp">${dispControls(true)}<button class="pb ghost" data-act="pDisp" style="min-height:44px;font-size:16px">閉じる</button></div>`:''}
+  <div class="pbody ${side?'withside':''}"><div class="pstage">${periodText()?`<div class="pperiod">${periodHTML()}</div>`:''}<div class="podrow">${gacha}<div class="podium big">教卓</div></div><div class="pgridbox" id="pgridbox"><div class="pgrid ${PR.dim?'dim':''}" id="pgrid" style="--cols:${L.cols}">${cells}</div></div></div>${side?`<aside class="pside ${board?'board':''}">${side}</aside>`:''}</div>
+  ${showTrack?`<div class="track" id="track"><div class="lane"></div><span class="tcount" id="tcount"></span><div class="tape ${PR.goalDone?'broke':''}"></div><div class="runner ${PR.goalDone?'win':''}" id="runner">${RUNNER}</div></div>`:''}<div class="pover" id="pover"></div>`;
+  PR.newly=new Set();fitPres();updateGoalBar();
+  {const pd=$('.pdisp'),pt=$('.ptop');if(pd&&pt)pd.style.top=(pt.offsetTop+pt.offsetHeight+6)+'px'}
+  const qt=$('#qtext');if(qt){qt.oninput=()=>{PR.qtext=qt.value;const sh=$('.qshow');if(sh)sh.textContent=qt.value;else if(qt.value){const d=document.createElement('div');d.className='qshow';d.textContent=qt.value;qt.after(d)}}}
+  if(!PR.anim&&PR.fx.goal&&!PR.goalDone)setTimeout(checkGoal,60);
+}
+function fitPres(){const box=$('#pgridbox'),g=$('#pgrid');if(!box||!g)return;const H=box.clientHeight,W=box.clientWidth,R=PR.L.rows,C=PR.L.cols,gap=parseFloat(getComputedStyle(g).columnGap)||8;const dh=(H-gap*(R-1))/R;const w=Math.min(W,dh*1.5*C+gap*(C-1));g.style.maxWidth=Math.max(240,w)+'px'}
+function setLit(k){const prev=PR.lit;PR.lit=k;for(const x of [prev,k]){if(!x)continue;const el=cellEl(x);if(el)el.classList.toggle('lit',x===k)}}
+
+/* --- スロット・一斉・ビンゴ・クイズ解放 --- */
+function setSpinText(){if(!PR.spin)return;const pool=S.students.filter(s=>!PR.revealedNos().has(s.no));for(const k of PR.spin.keys){const el=document.querySelector(`#pgrid [data-k="${k}"] .spin span`);if(el&&pool.length){const s=pool[rnd(pool.length)];el.textContent=s.name;el.parentElement.style.setProperty('--nl',nameLen(s.name).toFixed(1))}}}
+function slotStart(){
+  if(PR.anim||PR.spin)return;const hid=hiddenOcc();if(!hid.length)return;let keys;
+  if(PR.unit==='seat')keys=[hid[rnd(hid.length)]];
+  else if(PR.unit==='all')keys=hid.slice();
+  else{const cols=[...new Set(hid.map(k=>P(k)[1]))].sort((a,b)=>a-b);keys=hid.filter(k=>P(k)[1]===cols[0])}
+  PR.hl=new Set();PR.spin={keys};renderPres();PR.timer=setInterval(()=>{setSpinText();snd('tick')},70);setSpinText();
+}
+function slotStop(){if(!PR.spin)return;stopTimers();const keys=PR.spin.keys;PR.spin=null;reveal(keys);snd('open');renderPres()}
+function countdownFx(done){
+  const a=fxBegin(()=>{const o=$('#pover');if(o)o.innerHTML='';done(a.natural)});renderPres();let n=3;
+  const tick=()=>{const o=$('#pover');if(n>0){if(o)o.innerHTML=`<div class="cd">${n}</div>`;snd('tick');n--;fxT(a,tick,850)}else{a.natural=true;fxEnd()}};tick();
+}
+function bingoDraw(){
+  if(PR.anim)return;const pool=S.students.filter(s=>!PR.drawn.includes(s.no));if(!pool.length)return;
+  const s=pool[rnd(pool.length)];PR.drawn.push(s.no);PR.bigNo=s.no;
+  const k=PR.inc?ensureStudent(s.no):Object.keys(PR.assign).find(x=>PR.assign[x]===s.no);
+  PR.bingoKeys=new Set();if(k&&!PR.revealed.has(k))reveal([k]);else PR.hl=new Set(k?[k]:[]);
+  const fresh=liveRuns().filter(run=>!PR.runsDone.has(run.join('|'))&&run.every(x=>PR.revealed.has(x)));
+  fresh.forEach(run=>{PR.runsDone.add(run.join('|'));run.forEach(x=>PR.bingoKeys.add(x))});
+  snd('open');renderPres();
+  if(fresh.length){const ov=$('#pover');ov.innerHTML='<div class="bg">ビンゴ！</div>';snd('goal');setTimeout(()=>{const o=$('#pover');if(o&&o.textContent==='ビンゴ！')o.innerHTML=''},2000)}
+}
+function nextCol(){if(PR.anim)return;const hid=hiddenOcc();if(!hid.length)return;const c=Math.min(...hid.map(k=>P(k)[1]));const ks=[];for(let r=0;r<PR.L.rows;r++){const k=K(r,c);if(!PR.L.disabled.includes(k)&&!PR.revealed.has(k))ks.push(k)}reveal(ks);snd('open');renderPres()}
+
+/* --- 引っ越しパレード --- */
+function paradeSetup(src){
+  const cur={};S.students.forEach(s=>{cur[s.no]=s.name});
+  const names=src.names||(src.sig===sig()?cur:{}),show={},from={};
+  for(const k in src.assign){const no=src.assign[k],s=stu(no);if(!s||names[no]!==s.name||!isEnabled(k,PR.L))continue;show[k]=no;from[no]=k}
+  PR.parade={show,from,stage:'prev',moves:[],batches:[]};
+}
+function paradeGo(){
+  if(!PR||!PR.parade||PR.anim)return;if(PR.inc)ensureKeys(enabledSeats(PR.L));PR.parade.stage='count';
+  countdownFx(nat=>{if(nat)setTimeout(paradeRun,0);else{PR.parade=null;revealAll(true)}});
+}
+function paradeRun(){
+  if(!PR||!PR.parade)return;const par=PR.parade;par.stage='run';
+  const dest={};for(const k in PR.assign)dest[PR.assign[k]]=k;
+  const stay=[],mov=[],fresh=[];
+  for(const no of Object.values(PR.assign)){const f=par.from[no];if(f==null)fresh.push(no);else if(f===dest[no])stay.push(no);else mov.push(no)}
+  mov.sort((x,y)=>{const [a1,b1]=P(dest[x]),[a2,b2]=P(dest[y]);return a1-a2||b1-b2});
+  const occ={};for(const no in par.from)occ[par.from[no]]=+no;
+  const remaining=new Set(mov),departed=new Set(),batches=[];
+  while(remaining.size){
+    const batch=[];let changed=true;
+    while(changed&&batch.length<5){changed=false;for(const m of mov){if(batch.length>=5)break;if(!remaining.has(m)||batch.includes(m))continue;const o=occ[dest[m]];if(o==null||departed.has(o)||batch.includes(o)||!remaining.has(o)){batch.push(m);changed=true}}}
+    if(!batch.length){let x=[...remaining][0];const chain=[];while(!chain.includes(x)){chain.push(x);x=occ[dest[x]]}batch.push(...chain.slice(chain.indexOf(x)).slice(0,6))}
+    batch.forEach(m=>{remaining.delete(m);departed.add(m)});batches.push(batch);
+  }
+  par.moves=mov.map(m=>({no:m,from:par.from[m],to:dest[m]}));par.batches=batches;
+  const a=fxBegin(()=>{revealAll(!a.natural);PR.parade=null;PR.hl=new Set()});
+  if(PR.rm){fxT(a,()=>{a.natural=false;fxEnd()},30);return}
+  renderPres();
+  let t=150;
+  fxT(a,()=>{for(const no of stay){PR.revealed.add(dest[no]);refreshCell(dest[no],'glow1')}if(stay.length)snd('tick');updateGoalBar()},t);t+=550;
+  for(const b of batches){
+    fxT(a,()=>{for(const m of b){const f=par.from[m],to=dest[m],fe=cellEl(f),te=cellEl(to);if(!fe||!te)continue;const fr=fe.getBoundingClientRect(),tr=te.getBoundingClientRect();delete par.show[f];refreshCell(f);const fl=flyerEl('flyer',fr,deskHTML(stu(m)));a.els.push(fl);a.anims.push(arcFly(fl,fr,tr,900))}},t);
+    fxT(a,()=>{for(const m of b){PR.revealed.add(dest[m]);refreshCell(dest[m],'land')}a.els.splice(0).forEach(e=>e.remove());a.anims.length=0;snd('land');updateGoalBar()},t+920);
+    t+=1080;
+  }
+  if(fresh.length){fxT(a,()=>{for(const no of fresh){PR.revealed.add(dest[no]);refreshCell(dest[no],'fadein')}updateGoalBar()},t);t+=700}
+  fxT(a,()=>{a.natural=true;fxEnd()},t+250);
+}
+
+/* --- 席替えドミノ --- */
+function dominoStart(startK){
+  if(!PR||PR.anim)return;PR.quiz=null;PR.domWait=false;if(PR.spin){stopTimers();PR.spin=null}
+  const hid=new Set(hiddenOcc());if(!hid.size){renderPres();return}
+  let cur=startK&&hid.has(startK)?startK:[...hid][rnd(hid.size)];const order=[],seen=new Set();
+  while(seen.size<hid.size){
+    const q=[cur];seen.add(cur);
+    while(q.length){const x=q.shift();order.push(x);for(const y of nbrs(x,'adj',PR.L))if(hid.has(y)&&!seen.has(y)){seen.add(y);q.push(y)}}
+    if(seen.size<hid.size){const [lr,lc]=P(order[order.length-1]);let best=null,bd=1e9;for(const k of hid){if(seen.has(k))continue;const [r,c]=P(k),d=Math.abs(r-lr)+Math.abs(c-lc);if(d<bd){bd=d;best=k}}cur=best}
+  }
+  PR.lastDomino=order;PR.hl=new Set();
+  const a=fxBegin(()=>{reveal(order,false);if(a.natural)PR.newly=new Set();PR.hl=new Set()});
+  if(PR.rm){fxT(a,()=>fxEnd(),30);renderPres();return}
+  renderPres();
+  order.forEach((k,i)=>fxT(a,()=>{PR.revealed.add(k);refreshCell(k,'dom');if(i%3===0)snd('tick');updateGoalBar()},60+i*80));
+  fxT(a,()=>{a.natural=true;if(!PR.fx.goal){const p=$('.podium.big');if(p){const r=p.getBoundingClientRect();confetti(r.left+r.width/2,r.bottom,70)}snd('goal')}fxEnd()},order.length*80+520);
+}
+
+/* --- 座席ルーレット／教室スポットライト --- */
+function rouStart(){
+  if(PR.anim)return;const c=shuffle(hiddenOcc());if(!c.length)return;PR.hl=new Set();
+  const a=fxBegin(()=>{const t=a.target||a.cand[rnd(a.cand.length)];PR.lit=null;PR.dim=false;if(t){reveal([t]);snd('open')}});
+  a.kind='rou';a.cand=c;a.i=0;PR.dim=PR.fx.roulette==='spot';
+  if(c.length===1){a.target=c[0];a.stopping=true;PR.lit=c[0];renderPres();fxT(a,()=>{a.natural=true;fxEnd()},PR.rm?200:900);return}
+  PR.lit=c[0];renderPres();
+  a.iv=setInterval(()=>{a.i=(a.i+1)%c.length;setLit(c[a.i]);snd('tick')},PR.fx.roulette==='spot'?120:85);
+}
+function rouStop(){
+  const a=PR.anim;if(!a||a.kind!=='rou'||a.stopping)return;a.stopping=true;clearInterval(a.iv);
+  a.target=a.cand[rnd(a.cand.length)];
+  if(PR.rm){a.natural=true;fxEnd();return}
+  const b=$('[data-act=rouStop]');if(b){b.disabled=true;b.textContent='止まります…'}
+  const delays=[90,110,140,175,215,270],others=a.cand.filter(k=>k!==a.target);let t=0;
+  delays.forEach((d,i)=>{t+=d;const k=i===delays.length-1||!others.length?a.target:others[rnd(others.length)];fxT(a,()=>{setLit(k);snd('tick')},t)});
+  fxT(a,()=>{const el=cellEl(a.target);if(el)el.classList.add('hl')},t+60);
+  fxT(a,()=>{a.natural=true;fxEnd()},t+420);
+}
+
+/* --- カードめくり／筆文字・開封の儀 --- */
+function fudeOpen(k){
+  const s=stu(PR.assign[k]);if(!s)return;
+  const a=fxBegin(()=>{reveal([k],false);PR.newly=new Set()});
+  if(PR.rm){fxEnd();return}
+  const el=cellEl(k);if(el)el.innerHTML=deskHTML(s,{extra:'fude'})+'<div class="washi peel"><span class="seal">封</span></div>';
+  snd('open');fxT(a,()=>snd('stamp'),1250);fxT(a,()=>{a.natural=true;fxEnd()},1650);
+}
+
+/* --- 教室の宝箱／福引きカプセル --- */
+function chestOpen(k){
+  ensureKeys([k]);const s=PR.assign[k]!=null?stu(PR.assign[k]):null;
+  const a=fxBegin(()=>{reveal([k],!!s);PR.newly=new Set()});
+  if(PR.rm){fxEnd();return}
+  const ch=cellEl(k)?.querySelector('.chest');if(ch){ch.classList.add('open');const r=document.createElement('div');r.className='rise';r.textContent=s?s.name:'空席';r.style.setProperty('--nl',nameLen(s?s.name:'空席').toFixed(1));ch.appendChild(r)}
+  snd('open');fxT(a,()=>{a.natural=true;fxEnd()},1000);
+}
+function capsuleOpen(k){
+  ensureKeys([k]);const s=PR.assign[k]!=null?stu(PR.assign[k]):null;
+  const a=fxBegin(()=>{reveal([k],!!s);PR.newly=new Set()});
+  if(PR.rm){fxEnd();return}
+  const h=$('#gacha .handle'),out=$('#gacha .outlet'),cell=cellEl(k);if(!out||!cell){fxEnd();return}
+  if(h)h.classList.add('turn');snd('tick');
+  const o=out.getBoundingClientRect(),c=cell.getBoundingClientRect(),cx=o.left+o.width/2,cy=o.top+o.height/2;
+  const cap=flyerEl('capsule',{left:cx,top:cy,width:0,height:0},`<i class="ct"></i><i class="cb"></i><b class="paper"></b>`);cap.style.width='';cap.style.height='';
+  cap.style.setProperty('--c',['#f0c23a','#ff6b9d','#5fd39a','#6fb3ff'][rnd(4)]);cap.querySelector('.paper').textContent=s?s.name:'空席';a.els.push(cap);
+  const dx=c.left+c.width/2-cx,dy=c.top+c.height/2-cy;
+  fxT(a,()=>{a.anims.push(cap.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${dx*.5}px,${dy*.5-40}px) rotate(360deg)`,offset:.45},{transform:`translate(${dx}px,${dy}px) rotate(720deg)`}],{duration:560,easing:'cubic-bezier(.35,.6,.4,1)',fill:'forwards'}))},220);
+  fxT(a,()=>{cap.classList.add('split');snd('open')},800);
+  fxT(a,()=>{a.natural=true;fxEnd()},1120);
+}
+
+/* --- 席替えクイズ／探偵の証拠ボード --- */
+function qSelect(k){if(PR.anim)return;ensureKeys([k]);if(PR.assign[k]==null){reveal([k],false);PR.quiz=null;toast('この席は空席でした。別の席を選んでください');renderPres();return}PR.quiz={k,hints:[],hintTexts:[],done:false};PR.hl=new Set([k]);renderPres()}
+function qHint(){const q=PR.quiz;if(!q||q.done||PR.anim)return;const s=stu(PR.assign[q.k]);const pool=hintPool(s.no);const nh=nextHint(s.no,q.hints,pool);if(!nh)return;q.hints.push(nh.h.id);q.hintTexts.push(nh.h.text);snd('tick');renderPres()}
+function qAnswer(){
+  const q=PR.quiz;if(!q||q.done||PR.anim)return;
+  const fin=()=>{q.done=true;reveal([q.k])};
+  const slot=$('.bslot'),cell=cellEl(q.k);
+  if(PR.fx.seatquiz!=='board'||PR.rm||!slot||!cell){fin();snd('open');renderPres();return}
+  const s=stu(PR.assign[q.k]),fr=slot.getBoundingClientRect(),tr=cell.getBoundingClientRect();
+  const a=fxBegin(fin);slot.textContent='';
+  const el=flyerEl('tagfly',fr,`${esc(s.no)}番　${esc(s.name)}`);a.els.push(el);
+  const dx=tr.left-fr.left,dy=tr.top-fr.top;
+  a.anims.push(el.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.5}px,${dy*.5-50}px) scale(1.08)`,offset:.55},{transform:`translate(${dx}px,${dy}px) scale(${tr.width/fr.width},${tr.height/fr.height})`}],{duration:760,easing:'ease-in-out',fill:'forwards'}));
+  const sb=$('[data-act=pSkip]');if(sb)sb.disabled=false;
+  fxT(a,()=>{snd('land');a.natural=true;fxEnd()},800);
+}
+function closePres(){
+  if(PR){stopTimers();if(PR.anim){const a=PR.anim;PR.anim=null;fxKill(a)}}
+  PR=null;const f=$('#fxl');if(f)f.innerHTML='';
+  if(AC){try{AC.close()}catch(e){}AC=null}
+  $('#pres').hidden=true;$('#pres').innerHTML='';$('#pres').className='';document.body.style.overflow='';render();
+}
+
+/* ========== サンプル ========== */
+function sampleData(){
+  const L=[['あいざわ そうた','相沢 颯太','男'],['あきやま ひなた','秋山 陽向','女'],['いしかわ ゆい','石川 結衣','女'],['いのうえ れん','井上 蓮','男'],['うえだ さくら','上田 桜','女'],['えんどう かいと','遠藤 海斗','男'],['おおた みお','太田 美桜','女'],['おかもと だいき','岡本 大輝','男'],['かとう あおい','加藤 葵','女'],['きむら しょう','木村 翔','男'],['くどう めい','工藤 芽依','女'],['こばやし ゆうま','小林 悠真','男'],['さいとう ひより','斎藤 日和','女'],['ささき りく','佐々木 陸','男'],['しみず ことね','清水 琴音','女'],['すずき はやと','鈴木 隼人','男'],['たかはし あかり','高橋 灯','女'],['たなか そうすけ','田中 蒼介','男'],['ちば ななみ','千葉 七海','女'],['つじ こうき','辻 晃希','男'],['なかむら りん','中村 凛','女'],['にしだ たくみ','西田 拓海','男'],['のぐち ゆな','野口 由奈','女'],['はせがわ けんた','長谷川 健太','男'],['はやし みさき','林 美咲','女'],['ひぐち しゅん','樋口 駿','男'],['ふじた かのん','藤田 花音','女'],['ほんだ ゆうと','本田 優斗','男'],['まつもと あやね','松本 彩音','女'],['みうら こうた','三浦 康太','男'],['むらかみ ちひろ','村上 千尋','女'],['もりした いつき','森下 樹','男'],['やまぐち まな','山口 愛菜','女'],['やまもと たいせい','山本 大成','男'],['ゆあさ ほのか','湯浅 穂乃花','女'],['よしだ しんのすけ','吉田 慎之介','男'],['わたなべ のぞみ','渡辺 希','女'],['わだ りょうへい','和田 亮平','男'],['かんざき えみり','神崎 恵美里','女'],['こひるいまき けんのすけ','小比類巻 健之介','男']];
+  const subj=['音楽Ⅰ','美術Ⅰ','書道Ⅰ'];
+  const clubs=['サッカー部','吹奏楽部','','陸上競技部','美術部','野球部','','茶道部','女子バレーボール部','陸上競技部','放送部','','吹奏楽部','サッカー部','','野球部','茶道部','陸上競技部','','吹奏楽部'];
+  const coms=['図書委員会','黒板係','保健委員会','体育委員会','','文化委員会','図書委員会','','選挙管理委員会','保健委員会','配布係','体育委員会','','文化委員会','図書委員会','','','保健委員会','体育委員会',''];
+  return L.map(([kana,name,sex],i)=>({no:i+1,kana,sex,name,subject:subj[(i*7)%3],club:clubs[(i*3)%20],committee:coms[(i*7)%20],free:['さくら中学校','みどり中学校','あおば中学校','','ひかり中学校'][(i*3)%5]}));
+}
+
+/* ========== 操作 ========== */
+const ACT={
+  go:b=>{ui.step=+b.dataset.v;ui.confirmErr=null;render();window.scrollTo(0,0)},
+  toggleSeat:b=>{const k=b.dataset.k,i=S.disabled.indexOf(k);if(i>=0)S.disabled.splice(i,1);else S.disabled.push(k);save();render()},
+  resetDisabled:()=>{S.disabled=[];save();render()},
+  colorStyle:b=>{S.display.colorStyle=b.dataset.v;save();redrawAll()},
+  resetColors:()=>{S.display.male='#d9e6ff';S.display.female='#ffe0e6';save();redrawAll()},
+  sample:async()=>{if(S.students.length&&!await ask('サンプルで上書きしますか','登録済みの名簿・教室・条件を、架空の生徒40名のサンプルで置き換えます。元に戻せません。','上書きする',true))return;S.students=sampleData();S.rows=7;S.cols=6;S.disabled=[K(6,0),K(6,5)];S.conds={fixed:[],zone:[],apart:[],mixSex:true};S.draft=null;if(!S.className)S.className='1年1組';save();toast('サンプル（40名・７段×６列から２席を外した教室）を読み込みました');render()},
+  template:()=>saveFile('席替えアプリ_名簿テンプレート.xlsx',templateBlob()),
+  togglePaste:()=>{ui.paste=!ui.paste;render()},
+  readPaste:()=>{const t=$('#pasteBox').value;if(!t.trim()){toast('貼り付け欄が空です');return}const r=parseRoster(parsePaste(t));ui.pending={src:'貼り付け',...r};render()},
+  applyImport:async()=>{const p=ui.pending;if(!p||p.errors.length)return;if(S.students.length&&!await ask('名簿を置き換えますか',`今の名簿（${S.students.length}人）を、読み取った名簿（${p.students.length}人）に置き換えます。`,'置き換える',true))return;S.students=p.students;if(p.freeHead&&!/^(自由項目|自由設定枠|自由枠|自由)$/.test(p.freeHead))S.freeLabel=p.freeHead;ui.pending=null;ui.paste=false;save();{const se=enabledSeats().length;toast(p.students.length===se?`${p.students.length}人を登録しました`:`${p.students.length}人を登録しました（使える机は${se}席です。教室の設定を確認してください）`)}render()},
+  cancelImport:()=>{ui.pending=null;render()},
+  editStu:b=>{ui.editNo=+b.dataset.no;render();const s=stu(ui.editNo);fillForm(s);$('#stuForm').scrollIntoView({block:'center'})},
+  cancelEdit:()=>{ui.editNo=null;render()},
+  delStu:async b=>{const no=+b.dataset.no;if(!await ask('生徒を削除しますか',`${lab(no)}を名簿から削除します。`,'削除する',true))return;S.students=S.students.filter(s=>s.no!==no);save();render()},
+  setMethod:b=>{S.method=b.dataset.v;save();render()},
+  numDir:b=>{S.numOrder.dir=b.dataset.v;save();render()},
+  numStart:b=>{S.numOrder.start=b.dataset.v;save();render()},
+  fixSeat:b=>{if(!ui.fixSel){toast('先に生徒を選んでください');return}const no=+ui.fixSel;S.conds.fixed=S.conds.fixed.filter(f=>f.no!==no);S.conds.fixed.push({no,k:b.dataset.k});ui.fixSel='';save();render()},
+  addZone:()=>{const no=+$('#c_zs').value;if(!no){toast('生徒を選んでください');return}S.conds.zone.push({no,type:$('#c_zt').value,n:+$('#c_zn').value});save();render()},
+  addApart:()=>{const a=+$('#c_a').value,b2=+$('#c_b').value;if(!a||!b2){toast('生徒を２人選んでください');return}if(a===b2){toast('別の生徒を選んでください');return}S.conds.apart.push({a,b:b2,mode:$('#c_m').value});save();render()},
+  delCond:b=>{S.conds[b.dataset.t].splice(+b.dataset.i,1);save();render()},
+  generate:()=>generate(false),
+  again:()=>generate(true),
+  swap:b=>{const d=S.draft,k=b.dataset.k;if(!ui.sel){ui.sel=k;render();return}if(ui.sel===k){ui.sel=null;render();return}const x=ui.sel,va=d.assign[x],vb=d.assign[k];if(vb==null)delete d.assign[x];else d.assign[x]=vb;if(va==null)delete d.assign[k];else d.assign[k]=va;ui.sel=null;ui.confirmErr=null;save();render()},
+  confirm:()=>{const d=S.draft;if(!d)return;if(d.sig!==sig()){ui.confirmErr=['名簿か教室が変わったため、配置を作り直してください。'];render();return}const probs=[...integrity(d.assign),...(d.method==='cond'?checkHard(d.assign):[])];if(probs.length){ui.confirmErr=probs.map(p=>p.msg);render();return}
+    makeConfirmed(d.assign,d.method,false);S.present.flow='checked';save();toast('座席表を確定しました');ui.step=4;render();window.scrollTo(0,0)},
+  setPMode:b=>{S.present.mode=b.dataset.v;save();render()},
+  slotUnit:b=>{S.present.slotUnit=b.dataset.v;save();render()},
+  startPres:()=>startPres(),
+  setFlow:b=>{S.present.flow=b.dataset.v;save();render()},
+  flowChecked:()=>{S.present.flow='checked';save();ui.step=2;render();window.scrollTo(0,0)},
+  liveDecide:()=>liveDecide(),
+  clearPeriod:()=>{S.period=normPeriod(null);save();render()},
+  perMode:b=>{S.period[b.dataset.k].mode=b.dataset.v;save();render();const el=$(`#per_${b.dataset.k}_${b.dataset.v}`);if(el)el.focus()},
+  togglePrint:()=>{ui.printOpen=!ui.printOpen;render()},
+  pOrient:b=>{S.print.orient=b.dataset.v;save();render()},
+  pOut:b=>{S.print.out=b.dataset.v;save();render()},
+  doPrint:()=>{if(inArtifact){savePDF('PDFを開いて印刷してください');return}preparePrint();setTimeout(()=>window.print(),50)},
+  savePdf:()=>savePDF(),
+  // presentation
+  pClose:()=>closePres(),
+  pDisp:()=>{if(!PR)return;PR.dispOpen=!PR.dispOpen;renderPres()},
+  pSkip:()=>{if(!PR)return;if(PR.anim)fxEnd();else if(PR.spin)slotStop()},
+  pRevealAll:()=>{if(!PR)return;if(PR.anim){const a=PR.anim;PR.anim=null;fxKill(a)}if(PR.spin){stopTimers();PR.spin=null}revealAll(true);renderPres()},
+  pTap:b=>{const k=b.dataset.k;if(!PR||PR.live||PR.anim||PR.parade)return;
+    if(PR.mode==='all'&&PR.domWait){if(!PR.revealed.has(k)&&PR.assign[k]!=null)dominoStart(k)}
+    else if(PR.mode==='flip'){if(isCand(k)){if(PR.fx.flip==='fude')fudeOpen(k);else{reveal([k]);snd('open');renderPres()}}}
+    else if(PR.mode==='treasure'){if(!PR.revealed.has(k)){if(PR.fx.treasure==='capsule')capsuleOpen(k);else chestOpen(k)}}
+    else if(PR.mode==='seatquiz'){if(isCand(k))qSelect(k)}},
+  slotUnit2:b=>{PR.unit=b.dataset.v;renderPres()},
+  slotStart:()=>slotStart(),slotStop:()=>slotStop(),countdown:()=>{if(!PR.anim)countdownFx(()=>revealAll(true))},bingoDraw:()=>bingoDraw(),rouStart:()=>rouStart(),rouStop:()=>rouStop(),nextCol:()=>nextCol(),
+  paradeGo:()=>paradeGo(),
+  paradeAgain:()=>paradeMore(),toNormal:()=>{PR.tNormal=true;PR.hl=new Set();renderPres()},
+  qRandom:()=>{if(PR.anim)return;const h=hiddenOcc();if(h.length)qSelect(h[rnd(h.length)])},qHint:()=>qHint(),qAnswer:()=>qAnswer(),qNext:()=>{if(PR.anim)return;PR.quiz=null;PR.hl=new Set();renderPres()},
+  setFx:b=>{S.present.fx[b.dataset.k]=b.dataset.v;save();render()}
+};
+function fillForm(s){if(!s)return;$('#f_no').value=s.no;$('#f_kana').value=s.kana;$('#f_sex').value=s.sex;$('#f_name').value=s.name;$('#f_subj').value=s.subject||'';$('#f_club').value=s.club||'';$('#f_free').value=s.free||'';$('#f_com').value=s.committee||''}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACT[b.dataset.act];if(f){e.preventDefault();f(b,e)}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-act]')){e.preventDefault();e.target.click()}});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='stuForm')return;e.preventDefault();
+  const g=id=>$(id).value.trim();const no=normNo(g('#f_no')),err=[];
+  if(no==null)err.push('出席番号は正の整数で入力してください');
+  if(!g('#f_kana'))err.push('ふりがなを入力してください');
+  if(!g('#f_name'))err.push('漢字氏名を入力してください');
+  if(no!=null&&no!==ui.editNo&&stu(no))err.push(`出席番号${no}はすでに登録されています`);
+  const fe=$('#formErr');if(err.length){fe.textContent=err.join('／');fe.hidden=false;return}
+  const s={no,kana:g('#f_kana'),sex:g('#f_sex'),name:g('#f_name'),subject:g('#f_subj'),club:g('#f_club'),committee:g('#f_com'),free:g('#f_free')};
+  if(ui.editNo!=null){const i=S.students.findIndex(x=>x.no===ui.editNo);S.students[i]=s;toast(`${no}番を修正しました`)}else{S.students.push(s);toast(`${no}番を登録しました`)}
+  ui.editNo=null;save();render();setTimeout(()=>$('#f_no')&&$('#f_no').focus(),0);
+});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='i_class'){S.className=t.value;save();renderSteps()}
+  else if(t.id==='i_free'||t.dataset.freelabel!==undefined){S.freeLabel=t.value.trim()||'自由項目';save()}
+  else if(/^per_(from|to)_text$/.test(t.id)){S.period[t.id.split('_')[1]].text=t.value;save();const o=$('#perOut');if(o)o.innerHTML=periodNote();const cb=$('[data-act=clearPeriod]');if(cb)cb.disabled=!periodText();renderSteps()}
+});
+document.addEventListener('change',async e=>{const t=e.target;
+  if(t.id==='i_rows'||t.id==='i_cols'){const v=Math.max(1,Math.min(12,parseInt(toHalf(t.value))||1));if(t.id==='i_rows')S.rows=v;else S.cols=v;S.disabled=S.disabled.filter(k=>{const [r,c]=P(k);return r<S.rows&&c<S.cols});save();render()}
+  else if(t.id==='c_fix'){ui.fixSel=t.value;render()}
+  else if(t.id==='c_mix'){S.conds.mixSex=t.checked;save();render()}
+  else if(t.dataset.disp){S.display[t.dataset.disp]=t.checked;save();redrawAll()}
+  else if(t.dataset.dispcolor){S.display[t.dataset.dispcolor]=t.value;save();redrawAll()}
+  else if(t.dataset.hint){S.hint[t.dataset.hint]=t.checked;save()}
+  else if(t.dataset.fx){S.present.fx[t.dataset.fx]=t.checked;save()}
+  else if(/^per_(from|to)_date$/.test(t.id)){S.period[t.id.split('_')[1]].date=t.value;save();render()}
+  else if(t.id==='i_free'||t.dataset.freelabel!==undefined){redrawAll()}
+  else if(t.id==='p_size'){S.print.size=t.value;save();render()}
+  else if(t.id==='f_xlsx'){const f=t.files[0];t.value='';if(!f)return;
+    try{const r0=await readXlsx(await f.arrayBuffer());const r=parseRoster(r0.rows);ui.pending={src:`${f.name}／シート「${r0.sheet}」`,note:r0.sheet==='名簿'?'「記入例」シートは読み込んでいません':'',...r}}
+    catch(err){ui.pending={src:f.name,students:[],errors:[`ファイルを読み取れませんでした：${err.message}`]}}
+    render()}
+});
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('dispdet'))ui.dispDet=e.target.open},true);
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(PR)fitPres();if(ui.step===5)drawPrintPreview()},120)});
+window.addEventListener('beforeprint',()=>{if(!$('#printArea').innerHTML&&S.confirmed)preparePrint()});
+
+/* 起動 */
+const ps=document.createElement('style');ps.textContent=PRINT_CSS;document.head.appendChild(ps);
+load();render();
+window.__seki={makePDF,drawPage,S:()=>S,setS:x=>{S=x},solveCond,numberAssign,randomAssign,seatOrder,parseRoster,readXlsx,templateBlob,hintPool,checkHard,integrity,validateConds,computeRuns,sampleData,sameSexPairs,ui,render,PR:()=>PR,pageHTML};
+}
+</script>
+</body></html>
